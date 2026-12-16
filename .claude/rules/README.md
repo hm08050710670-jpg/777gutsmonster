@@ -4,5 +4,6 @@
 
 ```
 rules/
-  project.md   ← このプロジェクト共通のルール
+  project.md          ← このプロジェクト共通のルール
+  monster-sharing.md  ← ChatGPT・Claude 共通のモンスター管理ルールと採用記録
 ```
