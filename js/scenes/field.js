@@ -509,7 +509,7 @@ class FieldScene {
   }
   // ラフの縁：ラフでないマス（フェアウェイ・道・砂・水・木の根元…すべて）の、ラフに接している辺に葉先を重ねる。どの地形に接しても同じ輪郭になる
   drawRoughEdge(ctx, tx, ty, px, py) {
-    if (!(this.map.golf && Tiles.has('fr_u')) || 'TK~B'.includes(this.tileAt(tx, ty))) return;   // 砂・水の上には葉先を出さない（縁取りを隠さない）
+    if (!((this.map.golf || !this.map.indoor) && Tiles.has('fr_u')) || 'TK~B'.includes(this.tileAt(tx, ty))) return;   // 砂・水の上には葉先を出さない（縁取りを隠さない）。森・ロードの草むらにもコースと同じ葉先を出す
     const T = CONFIG.TILE, isR = (dx, dy) => this.tileAt(tx + dx, ty + dy) === 'T';
     if (isR(0, -1)) ctx.drawImage(Tiles.get('fr_u'), px, py, T, T);
     if (isR(0, 1)) ctx.drawImage(Tiles.get('fr_d'), px, py, T, T);
@@ -582,7 +582,9 @@ class FieldScene {
       case 'P': if (this.map.golf && Tiles.has('fairway0')) { this.drawFairway(ctx, tx, ty, px, py); ctx.drawImage(Tiles.auto('cart', mask(), tx, ty), px, py); return true; } ctx.drawImage(Tiles.auto('path', mask(), tx, ty), px, py); return true;
       case '~': if (this.map.golf && Tiles.has('pd_c0')) { grass(); this.drawBlob(ctx, 'pd', c => c === '~' || c === 'B', tx, ty, px, py); return true; } ctx.drawImage(Tiles.auto('water', mask(), tx, ty), px, py); return true;
       case 'W': grass(); trees.push([px, py]); return true;
-      case 'T': if (this.map.golf && Tiles.has('rough0')) { const fx = this.stepFx; if (fx && fx.x === tx && fx.y === ty && fx.t > 0) ctx.drawImage(Tiles.get(fx.side ? 'rough_stepR' : 'rough_stepL'), px, py, T, T); else ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; } ctx.drawImage(Tiles.get('tall'), px, py); return true;
+      case 'T': if (this.map.golf && Tiles.has('rough0')) { const fx = this.stepFx; if (fx && fx.x === tx && fx.y === ty && fx.t > 0) ctx.drawImage(Tiles.get(fx.side ? 'rough_stepR' : 'rough_stepL'), px, py, T, T); else ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }
+        if (Tiles.has('rough0')) { ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }   // 森・ロードの草むらもコースのラフと同じ絵（踏む動き・足元の埋もれはコースだけ）
+        ctx.drawImage(Tiles.get('tall'), px, py); return true;
       case 'F': grass(); ctx.drawImage(Tiles.variant('flower', 2, tx, ty), px, py); return true;
       case 'H': grass(); this.drawProp(ctx, 'hedge', px, py); return true;
       case 'S': grass(); this.drawProp(ctx, 'sign', px, py); return true;
