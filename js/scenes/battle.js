@@ -65,6 +65,15 @@ const Puzzle = (() => {
     $('pz-names').innerHTML = '';
     $('pz-skills').innerHTML = html;
     s._skillKey = null;
+    fitNames();
+  }
+  // 技名が枠からはみ出すときだけ、その技名の文字を縮める（長い技名・小さい画面用）
+  function fitNames() {
+    $('pz-skills').querySelectorAll('.pz-sk .nm span').forEach(sp => {
+      sp.style.fontSize = '';
+      const box = sp.parentNode.clientWidth - 2, w = sp.scrollWidth;
+      if (box > 0 && w > box) sp.style.fontSize = (parseFloat(getComputedStyle(sp).fontSize) * box / w).toFixed(2) + 'px';
+    });
   }
   // ゲージの表示を現在のチャージに合わせる（リングは 0〜満タンの範囲に丸める。数字は実際の値）
   function syncSkills(s) {
@@ -122,6 +131,7 @@ const Puzzle = (() => {
     $('pz-board').style.width = boardW + 'px';
     Game.setViewH(arena);
     inst.layout();
+    fitNames();
   }
   function setEnabled(on) { if (!inst) return; if (on) inst.unlock(); else inst.lock(); }
   window.addEventListener('resize', () => setTimeout(fit, 50));
