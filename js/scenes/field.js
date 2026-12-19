@@ -532,7 +532,7 @@ class FieldScene {
   }
   // ラフの前景：そのマスに立っている人物の足元に 芝の下半分を重ねて「埋もれて」見せる
   drawRoughFront(ctx, tx, ty, px, py) {
-    if (!(this.map.golf && Tiles.has('rough_fg0')) || this.tileAt(tx, ty) !== 'T') return;
+    if (!Tiles.has('rough_fg0') || this.map.indoor || this.tileAt(tx, ty) !== 'T') return;   // コース・森・ロードの草むら共通
     ctx.drawImage(Tiles.variant('rough_fg', 4, tx, ty), px, py + 8, CONFIG.TILE, CONFIG.TILE / 2);
   }
   drawProp(ctx, name, px, py) {
@@ -583,7 +583,7 @@ class FieldScene {
       case '~': if (this.map.golf && Tiles.has('pd_c0')) { grass(); this.drawBlob(ctx, 'pd', c => c === '~' || c === 'B', tx, ty, px, py); return true; } ctx.drawImage(Tiles.auto('water', mask(), tx, ty), px, py); return true;
       case 'W': grass(); trees.push([px, py]); return true;
       case 'T': if (this.map.golf && Tiles.has('rough0')) { const fx = this.stepFx; if (fx && fx.x === tx && fx.y === ty && fx.t > 0) ctx.drawImage(Tiles.get(fx.side ? 'rough_stepR' : 'rough_stepL'), px, py, T, T); else ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }
-        if (Tiles.has('rough0')) { ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }   // 森・ロードの草むらもコースのラフと同じ絵（踏む動き・足元の埋もれはコースだけ）
+        if (Tiles.has('rough0')) { ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }   // 森・ロードの草むらもコースのラフと同じ絵（踏む動きはコースだけ。足元の埋もれは drawRoughFront で共通）
         ctx.drawImage(Tiles.get('tall'), px, py); return true;
       case 'F': grass(); ctx.drawImage(Tiles.variant('flower', 2, tx, ty), px, py); return true;
       case 'H': grass(); this.drawProp(ctx, 'hedge', px, py); return true;
