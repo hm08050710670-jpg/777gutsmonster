@@ -43,74 +43,35 @@ const Puzzle = (() => {
     while (i > 1 && 'ッャュョァィゥェォーっゃゅょ'.includes(name[i])) i--;
     return name.slice(0, i) + '<br>' + name.slice(i);
   }
-  // 技ゲージの枠を作る（小・中・強・防御・回復 ＋ メニュー）。ChatGPT製のカード絵に合わせた CSS 描画
-  //   アイコン画像があるタイプ（いまは くさ）は絵を、無いタイプは仮の丸いボールを使う
-  // 円形メーター（ChatGPT製：上段＝空、下段＝満タン。小・中・強・防御・回復の順）。タイプごとのシートがあればそれを使う
-  const METER_ATTRS = ['g', 'f', 'w', 't', 'e'];   // シートがあるタイプ（g=草 f=炎 w=水 t=雷 e=土。防御・回復は草のシートの4・5列目を共用）
-  const METERS = {};
-  function loadMeters() {
-    for (const a of METER_ATTRS) {
-      if (METERS[a]) continue;
-      const im = new Image(); im.onload = () => { if (scene) scene._skillKey = null; }; im.src = (CONFIG.METER_IMAGES || {})[a] || `assets/ui/meter_${a}.png`;
-      METERS[a] = im;
-    }
+  // 技メーター（B案）：深い紺の帯に5技を均等に並べる（技名2行ぶん → リング＋中央にボール → 現在値/必要数のカプセル）＋ 既存のメニュー
+  //   リングは js/meter.js の glassMeter（12時起点・時計回り、必要数で等分）で描いてキャッシュ。ボールは盤面と同じ画像
+  const RINGS = {};
+  function ringCanvas(need, have, hex) {
+    const k = need + ':' + have + ':' + hex;
+    if (!RINGS[k]) { const c = document.createElement('canvas'); glassMeter(c, need, have, hex); RINGS[k] = c; }
+    return RINGS[k];
   }
-  const meterReady = a => METERS[a] && METERS[a].complete && METERS[a].naturalWidth > 0;
-  // メーターを描く：空の絵 → たまったぶんの扇形で満タンの絵 → 区切り線（12時から時計回り、need 等分）
-  function drawMeter(cv, attr, colIdx, need, have) {
-    const D = 36, g = cv.getContext('2d'), im = METERS[attr]; if (!im) return;
-    g.clearRect(0, 0, D, D); g.imageSmoothingEnabled = false;
-    g.drawImage(im, colIdx * D, 0, D, D, 0, 0, D, D);
-    if (have > 0) {
-      g.save(); g.beginPath(); g.moveTo(D / 2, D / 2);
-      const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * Math.min(1, have / need);
-      g.arc(D / 2, D / 2, D, a0, a1); g.closePath(); g.clip();
-      g.drawImage(im, colIdx * D, D, D, D, 0, 0, D, D); g.restore();
-    }
-    if (need > 1) {
-      g.strokeStyle = '#141414'; g.lineWidth = 2; g.lineCap = 'butt';
-      for (let k = 0; k < need; k++) {
-        const a = -Math.PI / 2 + Math.PI * 2 * k / need, r0 = 10.5, r1 = 19;
-        g.beginPath(); g.moveTo(D / 2 + Math.cos(a) * r0, D / 2 + Math.sin(a) * r0); g.lineTo(D / 2 + Math.cos(a) * r1, D / 2 + Math.sin(a) * r1); g.stroke();
-      }
-    }
-  }
-  const ICONS = { g: ['leaf1', 'leaf2', 'leaf3'] };
+  function drawRing(cv, need, have, hex) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(ringCanvas(need, have, hex), 0, 0, cv.width, cv.height); }
   function buildSkills(s) {
-    loadMeters();
-    const sk = s.skills, col = s.colors, attr = col.mid[0];
-    const TIER_COL = { small: 0, mid: 1, strong: 2, guard: 3, heal: 4 };
-    const icon = (tier, c, mark) => {
-      // メーターの絵：攻撃は自タイプのシート、防御・回復はシートに5列あればそれ、無ければ草のシートのもの
-      const ma = (tier === 'guard' || tier === 'heal') ? 'g' : METER_ATTRS.includes(attr) ? attr : null;
-      if (ma) return `<canvas class="meter" width="36" height="36" data-m="${ma}:${TIER_COL[tier]}"></canvas>`;
-      const set = ICONS[attr]; const img = tier === 'guard' ? 'shield' : tier === 'heal' ? 'heart' : set ? set[['small', 'mid', 'strong'].indexOf(tier)] : null;
-      return img ? `<div class="icon ${img}"></div>` : `<div class="icon"><div class="ball ${c} ${mark}"></div></div>`;
-    };
-    const tiers = [['small', sk.small, col.small, 'small'], ['mid', sk.mid, col.mid, ''], ['strong', sk.strong, col.strong, 'big'], ['guard', 'ガード', 'white', 'white'], ['heal', 'かいふく', 'pink', 'pink']];
-    let html = tiers.map(([t, name, c, mark]) => {
-      const need = SKILL_NEED[t];
-      const ic = icon(t, c, mark), meter = ic.startsWith('<canvas');
-      return `<div class="pz-skill${meter ? ' has-meter' : ''}" data-tier="${t}"><div class="row">${ic}<div class="col">${meter ? '' : `<div class="pips">${'<i class="pip"></i>'.repeat(need)}</div>`}<div class="cnt">0/${need}</div></div></div></div>`;
+    const sk = s.skills, col = s.colors, RC = CONFIG.SKILL_RING_COLORS || {}, BI = CONFIG.BALL_IMAGES || {};
+    const tiers = [['small', sk.small, col.small], ['mid', sk.mid, col.mid], ['strong', sk.strong, col.strong], ['guard', 'ガード', 'white'], ['heal', 'かいふく', 'pink']];
+    let html = tiers.map(([t, name, k]) => {
+      const need = SKILL_NEED[t], hex = RC[k] || '#9a9a9a', src = ballImgs[k] || BI[k];
+      for (let v = 0; v <= need; v++) ringCanvas(need, v, hex);   // この戦闘で使うリングを先に作っておく
+      return `<div class="pz-sk" data-tier="${t}" data-hex="${hex}" style="--color:${hex}"><div class="nm"><span>${splitName(name)}</span></div>` +
+        `<div class="rg"><canvas width="256" height="256"></canvas>${src ? `<img src="${src}" alt="">` : ''}</div><b class="cnt">0/${need}</b></div>`;
     }).join('');
-    // 技名は別の枠（メーターの上の行）に
-    $('pz-names').innerHTML = tiers.map(([t, name]) => `<div class="pz-name">${splitName(name)}</div>`).join('') + '<div class="pz-name empty"></div>';
-    // 技名プレートの色を自タイプのボール色（小・中・強）に合わせる
-    [['--n1', col.small], ['--n2', col.mid], ['--n3', col.strong]].forEach(([v, c]) => { const probe = document.createElement('div'); probe.className = 'pz-ball ' + c; probe.style.display = 'none'; document.body.appendChild(probe); $('pz-names').style.setProperty(v, getComputedStyle(probe).getPropertyValue('--c')); probe.remove(); });
     html += `<button class="pz-skill menu" id="pz-menu-btn"><span>メニュー</span></button>`;
+    $('pz-names').innerHTML = '';
     $('pz-skills').innerHTML = html;
-    // ボールの色変数をゲージ側にも適用（.pz-ball と同じクラスで色を引く）
-    $('pz-skills').querySelectorAll('.ball').forEach(b => { const probe = document.createElement('div'); probe.className = 'pz-ball ' + b.classList[1]; probe.style.display = 'none'; document.body.appendChild(probe); const cs = getComputedStyle(probe); ['--hi', '--c', '--lo'].forEach(v => b.style.setProperty(v, cs.getPropertyValue(v))); probe.remove(); });
-    // ピップの点灯色（技の段階の色）
-    $('pz-skills').querySelectorAll('[data-tier]').forEach(b => { const t = b.dataset.tier; const probe = document.createElement('div'); probe.className = 'pz-ball ' + (t === 'guard' ? 'white' : t === 'heal' ? 'pink' : col[t]); probe.style.display = 'none'; document.body.appendChild(probe); b.style.setProperty('--c', t === 'guard' ? '#7a8ea8' : getComputedStyle(probe).getPropertyValue('--c')); probe.remove(); });
+    s._skillKey = null;
   }
-  // ゲージの表示を現在のチャージに合わせる
+  // ゲージの表示を現在のチャージに合わせる（リングは 0〜満タンの範囲に丸める。数字は実際の値）
   function syncSkills(s) {
     const key = JSON.stringify([s.charges, s.mode === 'command']); if (key === s._skillKey) return; s._skillKey = key;
     $('pz-skills').querySelectorAll('[data-tier]').forEach(b => {
-      const t = b.dataset.tier, need = SKILL_NEED[t], have = Math.min(need, s.charges[t]);
-      b.querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < have));
-      const cv = b.querySelector('canvas.meter'); if (cv) { const [ma, ci] = cv.dataset.m.split(':'); if (meterReady(ma)) drawMeter(cv, ma, +ci, need, have); }
+      const t = b.dataset.tier, need = SKILL_NEED[t], have = Math.max(0, Math.min(need, s.charges[t]));
+      drawRing(b.querySelector('canvas'), need, have, b.dataset.hex);
       b.querySelector('.cnt').textContent = `${s.charges[t]}/${need}`;
       b.classList.toggle('ready', s.charges[t] >= need);
     });
@@ -121,6 +82,8 @@ const Puzzle = (() => {
   const ARENA_MIN = 110, ARENA_MAX = 118;   // 舞台はコンパクトに固定気味（盤面を必ず全部見せるため）
   const CARD_MIN = 60, CARD_MAX = 64;   // カード列の高さ（px）。メーターはこれに合わせて大きくなる
   let cardH = CARD_MIN;
+  // 技の帯の高さ：以前の「技名の行 28px＋隙間 4px＋カード列（上下余白 3px×2）」と同じ cardH+38px。盤面・舞台の大きさの計算は以前のまま
+  const NAME_H = 28, STRIP_EXTRA = 38;
   const px = v => parseFloat(v) || 0;
   // 盤面と舞台以外が使う高さ（app の上下余白、補助表示、画面枠、カード列、puzzle の余白・隙間）を実測する
   function overhead() {
@@ -133,7 +96,7 @@ const Puzzle = (() => {
     }
     const wcs = getComputedStyle(wrap); h += px(wcs.borderTopWidth) + px(wcs.borderBottomWidth) + px(wcs.marginTop) + px(wcs.marginBottom);
     h += px(pcs.paddingTop) + px(pcs.paddingBottom) + px(pcs.rowGap || pcs.gap) * 2;   // 技名の行・カード列・盤面の間の隙間
-    h += cardH + ($('pz-names') ? $('pz-names').offsetHeight : 0);
+    h += cardH + NAME_H;   // 以前の計算（カード列＋技名の行）と同じ値
     return h;
   }
   const visibleHeight = app => Game.visibleHeight(app);
@@ -150,7 +113,7 @@ const Puzzle = (() => {
     // まだ余るぶんはカード列へ（上限あり）
     const left = avail - boardH - arena * scale;
     if (left > 0) cardH = Math.min(CARD_MAX, CARD_MIN + Math.floor(left));
-    el().style.setProperty('--card-h', cardH + 'px');
+    el().style.setProperty('--card-h', cardH + 'px'); el().style.setProperty('--strip-h', (cardH + STRIP_EXTRA) + 'px');
     return boardW;
   }
   function fit() {

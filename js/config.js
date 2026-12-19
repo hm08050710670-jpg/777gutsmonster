@@ -36,6 +36,14 @@ const CONFIG = {
     n1: 'assets/balls/n1.png', n2: 'assets/balls/n2.png', n3: 'assets/balls/n3.png',
     white: 'assets/balls/white.png', pink: 'assets/balls/pink.png',
   },
+  // 技メーター（B案）のリング色。ボールと同じキー。リングは js/meter.js の glassMeter で描く（素材の rings/*.png と同じ画素）
+  SKILL_RING_COLORS: {
+    g1: '#edff00', g2: '#00ee86', g3: '#49ff18', white: '#e3f0ff', pink: '#ff448c',
+    f1: '#ffd93a', f2: '#ff7f1f', f3: '#d8231a', w1: '#8fe3ff', w2: '#3a98f0', w3: '#1a46b8',
+    e1: '#e6caa0', e2: '#a8652c', e3: '#5e2f12', t1: '#fff39a', t2: '#ffd21f', t3: '#8a3fd8',
+    a1: '#bdf6f0', a2: '#3fd0c6', a3: '#0f7f80', l1: '#fff1b8', l2: '#ffcf4d', l3: '#d08a00',
+    d1: '#cdb9ea', d2: '#6c4ca0', d3: '#2a1a4a', n1: '#e0e0e0', n2: '#9a9a9a', n3: '#555555',
+  },
   TITLE: 'GUTS MONSTERS',
   TAGLINE: 'A LITTLE STEP, A BIG ADVENTURE.',
 };
