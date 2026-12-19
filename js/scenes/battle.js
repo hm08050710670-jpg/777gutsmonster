@@ -22,7 +22,7 @@ const Puzzle = (() => {
     el().hidden = false; $('pad').hidden = true; $('note').hidden = true;
     const colors = Object.values(s.colors);
     if (!inst) {
-      inst = PazugoruPuzzle.mount($('pz-board'), { colors, images: CONFIG.BALL_IMAGES || {}, onResolve: r => { if (scene) scene.onPuzzle(r); } });
+      inst = PazugoruPuzzle.mount($('pz-board'), { colors, images: ballImgs, onResolve: r => { if (scene) scene.onPuzzle(r); } });
       $('pz-actions').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || !scene) return; if (b.dataset.act === 'close') { closeMenu(); return; } closeMenu(); scene.pressAction(b.dataset.act); });
       $('pz-skills').addEventListener('click', e => { if (scene && e.target.closest('#pz-menu-btn') && scene.mode === 'command' && Game.top() === scene) openMenu(); });
     } else { inst.setColors(colors); inst.reset(); }
@@ -173,7 +173,18 @@ const Puzzle = (() => {
     Game.setViewH(padScene ? CONFIG.H : arena);
     if (!padScene) syncSkills(scene);
   }
-  return { show, hide, fit, calc, setEnabled, sync, get arena() { return arena; }, get busy() { return inst ? inst.busy : false; }, get menuOpen() { return menuOpen(); } };
+  // ピース画像の先読み（起動時に待つので、最初の盤面から画像で出る）。読み込めた色だけ使い、失敗した色は CSS ボールのまま
+  const ballImgs = {}, ballKeep = [];
+  function preloadBalls() {
+    const src = CONFIG.BALL_IMAGES || {};
+    return Promise.all(Object.keys(src).map(k => new Promise(res => {
+      const im = new Image();
+      im.onload = () => { ballImgs[k] = src[k]; res(); };
+      im.onerror = () => res();
+      im.src = src[k]; ballKeep.push(im);
+    })));
+  }
+  return { show, hide, fit, calc, setEnabled, sync, preloadBalls, get arena() { return arena; }, get busy() { return inst ? inst.busy : false; }, get menuOpen() { return menuOpen(); } };
 })();
 
 class BattleScene {

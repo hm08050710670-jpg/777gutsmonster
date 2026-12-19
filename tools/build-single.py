@@ -108,6 +108,14 @@ if os.path.exists('assets/ui/gutsball.png'):
     gutsball_png = 'data:image/png;base64,' + base64.b64encode(open('assets/ui/gutsball.png', 'rb').read()).decode()
     gutsball_json = open('assets/ui/gutsball.json', encoding='utf-8').read()
 
+# パズルのピース画像（assets/balls/*.png）。config.js の 'assets/balls/xx.png' を data: URI に置き換える
+ball_imgs = {}
+if os.path.isdir('assets/balls'):
+    for f in sorted(os.listdir('assets/balls')):
+        if f.endswith('.png'):
+            ball_imgs[f'assets/balls/{f}'] = 'data:image/png;base64,' + base64.b64encode(open(f'assets/balls/{f}', 'rb').read()).decode()
+print('ball images embedded:', len(ball_imgs))
+
 html = open('index.html', encoding='utf-8').read()
 html = re.sub(r'((?:src|href)="(?:js|css)/[^"?]+)\?v=\d+"', r'\1"', html)   # キャッシュ対策の ?v= を外してから埋め込む
 def css_img(m):
@@ -127,6 +135,8 @@ def inline_js(m):
     code = open(src, encoding='utf-8').read()
     code = code.replace("FONT_FILE: 'assets/fonts/DotGothic16-Regular.ttf'", f"FONT_FILE: 'data:font/ttf;base64,{font_b64}'")
     for path, uri in bgm_b64.items(): code = code.replace(f"'{path}'", f"'{uri}'")
+    if src == 'js/config.js':
+        for path, uri in ball_imgs.items(): code = code.replace(f"'{path}'", f"'{uri}'")
     if src == 'js/config.js' and mon_png:
         code = code.replace("  TITLE: 'GUTS MONSTERS',", f"  MON_IMG: '{mon_png}',\n  MON_META: {mon_json},\n  TITLE: 'GUTS MONSTERS',")
     if src == 'js/config.js' and px_png:

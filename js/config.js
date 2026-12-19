@@ -23,6 +23,19 @@ const CONFIG = {
   PARTY_MARGIN_R: 6,  // 味方の列の右端の余白（px）
   TEXT_BOLD: 0.33,   // 文字の太さ（0=そのまま、0.33≒1.7倍、0.5≒2倍）
   RENDER_SCALE: 2,   // 内部描画を2倍解像度にして文字を読みやすくする
+  // パズルのピース画像（ガラス素材 29点。assets/balls/ に 256px で配置）。読み込めなかった色だけ従来の CSS ボールで表示
+  BALL_IMAGES: {
+    f1: 'assets/balls/f1.png', f2: 'assets/balls/f2.png', f3: 'assets/balls/f3.png',
+    w1: 'assets/balls/w1.png', w2: 'assets/balls/w2.png', w3: 'assets/balls/w3.png',
+    g1: 'assets/balls/g1.png', g2: 'assets/balls/g2.png', g3: 'assets/balls/g3.png',
+    e1: 'assets/balls/e1.png', e2: 'assets/balls/e2.png', e3: 'assets/balls/e3.png',
+    t1: 'assets/balls/t1.png', t2: 'assets/balls/t2.png', t3: 'assets/balls/t3.png',
+    a1: 'assets/balls/a1.png', a2: 'assets/balls/a2.png', a3: 'assets/balls/a3.png',
+    l1: 'assets/balls/l1.png', l2: 'assets/balls/l2.png', l3: 'assets/balls/l3.png',
+    d1: 'assets/balls/d1.png', d2: 'assets/balls/d2.png', d3: 'assets/balls/d3.png',
+    n1: 'assets/balls/n1.png', n2: 'assets/balls/n2.png', n3: 'assets/balls/n3.png',
+    white: 'assets/balls/white.png', pink: 'assets/balls/pink.png',
+  },
   TITLE: 'GUTS MONSTERS',
   TAGLINE: 'A LITTLE STEP, A BIG ADVENTURE.',
 };

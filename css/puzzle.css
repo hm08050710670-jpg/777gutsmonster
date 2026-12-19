@@ -45,8 +45,10 @@
 /* アイコンの後ろに暗い円（技メーターの内側と同じ見た目。アイコンの輪郭が立つ） */
 .pz-ball.g1::before,.pz-ball.g2::before,.pz-ball.g3::before,.pz-ball.f1::before,.pz-ball.f2::before,.pz-ball.f3::before,.pz-ball.w1::before,.pz-ball.w2::before,.pz-ball.w3::before,.pz-ball.t1::before,.pz-ball.t2::before,.pz-ball.t3::before,.pz-ball.e1::before,.pz-ball.e2::before,.pz-ball.e3::before,.pz-ball.white::before,.pz-ball.pink::before{
   content:"";position:absolute;left:50%;top:50%;width:70%;height:70%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(16,26,18,.38);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3)}
-.pz-ball[style*="background-image"]{background-color:transparent;border-radius:0}
-.pz-ball[style*="background-image"]::after{display:none}
+/* ---- ピース画像（ガラス素材）があるとき：画像だけを出す。仮ボールの丸い背景・暗い円・記号・四角い影は出さない ---- */
+.pz-ball[style*="background-image"]{background-color:transparent;background-size:100% 100%;background-position:center;background-repeat:no-repeat;border-radius:0;box-shadow:none}
+.pz-ball[style*="background-image"]::before,.pz-ball[style*="background-image"]::after{display:none}
+.pz-ball.held[style*="background-image"]{box-shadow:none;filter:drop-shadow(0 8px 5px rgba(0,0,0,.45))}
 
 /* ---- 戦闘中のパズル領域（仮想パッドの場所に出す） ---- */
 #puzzle[hidden]{display:none}
