@@ -50,6 +50,7 @@ const DATA = {
   // 効果音（1回だけ鳴らす。Sound.playSfx(name)）
   SFX: {
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）
+    rivalEncounter: 'assets/sfx/rival_encounter.wav',   // ノブオ戦の直前ジングル（3.3秒）。tools/rival-audio.py で合成
     danger: 'assets/sfx/49_predator_warning.wav',   // 49番：危険な野生モンスター遭遇ジングル（3.65秒）。出現表の項目に danger: true を付けた相手で鳴る
   },
   BGM: {
@@ -57,6 +58,7 @@ const DATA = {
     lab:   'assets/bgm/okumura_lab.mp3',     // OKUMURA LAB 96BPM
     wild:  'assets/bgm/wild_adventure.mp3',  // A: ADVENTURE 156BPM（野生戦）
     rival: 'assets/bgm/rival_battle.mp3',    // RIVAL BATTLE 168BPM（ノブオ戦）
+    rivalMeet: 'assets/bgm/rival_meet.wav',  // ノブオの登場曲 126BPM（声をかけられてから戦闘の直前まで）。tools/rival-audio.py で合成
   },
 
   ITEMS: {

@@ -797,6 +797,8 @@ class BattleScene {
 //     0.00〜HIT    予兆：フィールドをほんの少し暗くし、鼓動（PULSES）に合わせて一瞬ずつ沈める
 //     HIT〜FLASH   強い音：白 → 濃い緑のフラッシュ
 //     FLASH〜COVER 横じま（より濃い色）が流れ込む
+//   rival（rival_encounter 3.3秒）：ノブオ戦。時間の組み立ては danger と同じ（区切りはジングルの拍 60/168 秒に合わせる）
+//     左から赤・右から青の帯が流れ込み、中央でぶつかって画面を覆う（clash）→ 左右に割れて開く
 //   共通
 //     COVER        覆われた状態で BattleScene に切り替える（BGM・メッセージはまだ）
 //     OPEN〜OPEN+CLEAR 横じまが左右へ抜ける。OPEN〜END で相手が右からすべり込む（danger は LAND で小さく揺れて前に出る）
@@ -807,6 +809,8 @@ const ENC_PRESET = {
   wild:   { sfx: 'encounter', sec: () => CONFIG.ENCOUNTER_SEC, FLASH: 0.25, COVER: 1.15, OPEN: 1.65, CLEAR: 0.4, ROW: 8, colors: ['#06110a', '#0d3620'], bgm: () => 'wild' },
   danger: { sfx: 'danger', sec: () => CONFIG.DANGER_ENCOUNTER_SEC, PULSES: [0.05, 0.3, 0.6, 0.85], HIT: 1.2, FLASH: 1.35, COVER: 2.3, OPEN: 3.0, CLEAR: 0.35, LAND: 3.45, ROW: 8, colors: ['#020603', '#082314'],
             bgm: () => (DATA.BGM.danger ? 'danger' : 'wild') },   // 危険モンスター専用BGMは DATA.BGM.danger を足せば自動で使う（未定義なら野生戦BGM）
+  rival:  { sfx: 'rivalEncounter', sec: () => 3.3, PULSES: [0, 0.357, 0.714, 0.893], HIT: 1.071, FLASH: 1.25, COVER: 2.143, OPEN: 2.5, CLEAR: 0.35, LAND: 2.857, ROW: 8,
+            clash: true, left: ['#c8281e', '#8e1512'], right: ['#1f4fb4', '#12307c'], bgm: () => 'rival' },
 };
 class Encounter {
   constructor(kind) {
@@ -831,6 +835,20 @@ class Encounter {
     this.sfx = null;
   }
   stripeColor(i) { return this.P.colors[i % 2]; }
+  // clash（ライバル戦）：左の赤と右の青の帯。cov(i) は i 行目の覆い具合 0〜1（1で中央の継ぎ目まで届く）
+  drawClash(ctx, W, H, cov) {
+    const P = this.P, rows = Math.ceil(H / P.ROW);
+    for (let i = 0; i < rows; i++) {
+      const y = i * P.ROW, seam = Math.round(W / 2) + (i % 2 ? 7 : -7), c = cov(i, rows);   // 継ぎ目は1行ごとにずらしてギザギザに
+      const l = Math.round(seam * c), r = Math.round((W - seam) * c);
+      if (l) { ctx.fillStyle = P.left[i % 2]; ctx.fillRect(0, y, l, P.ROW); }
+      if (r) { ctx.fillStyle = P.right[i % 2]; ctx.fillRect(W - r, y, r, P.ROW); }
+      // 帯の先端（ぶつかったあとは継ぎ目）を明るく
+      if (c > 0) { ctx.fillStyle = '#fff2b8'; ctx.fillRect(l - 2, y, 2, P.ROW); ctx.fillRect(W - r, y, 2, P.ROW); }
+    }
+    const d = this.elapsed() - P.COVER;   // ぶつかった瞬間の光（中央の縦帯だけ）
+    if (!this.reduce && d >= 0 && d < 0.2) { const w = Math.round(44 * (1 - d / 0.2)); ctx.fillStyle = `rgba(255,250,225,${(0.9 * (1 - d / 0.2)).toFixed(3)})`; ctx.fillRect(Math.round(W / 2) - w, 0, w * 2, H); }
+  }
   // フィールドの上：（danger は予兆 →）フラッシュ → 横じま流入
   drawIn(ctx, W, H) {
     const e = this.elapsed(), P = this.P;
@@ -845,12 +863,13 @@ class Encounter {
       if (this.reduce) { ctx.fillStyle = 'rgba(4,12,6,0.4)'; ctx.fillRect(0, 0, W, H); return; }
       if (P.HIT !== undefined) {   // 強い音：白 → 濃い緑
         if (d < span * 0.4) ctx.fillStyle = `rgba(255,255,255,${(1 - d / (span * 0.4) * 0.3).toFixed(3)})`;
-        else ctx.fillStyle = `rgba(8,35,20,${(1 - (d - span * 0.4) / (span * 0.6) * 0.5).toFixed(3)})`;
+        else ctx.fillStyle = `rgba(${P.clash ? '110,16,14' : '8,35,20'},${(1 - (d - span * 0.4) / (span * 0.6) * 0.5).toFixed(3)})`;
       } else { const a = d < 0.08 ? 1 : 1 - (d - 0.08) / (span - 0.08); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; }
       ctx.fillRect(0, 0, W, H);
       return;
     }
     const rows = Math.ceil(H / P.ROW), span = P.COVER - P.FLASH;
+    if (P.clash) { this.drawClash(ctx, W, H, (i, n) => { const q = Math.max(0, Math.min(1, (e - P.FLASH - (i / n) * span * 0.35) / (span * 0.65))); return q * q; }); return; }
     for (let i = 0; i < rows; i++) {
       // 上の行から順に始まり、各行は span の 55% で流れ込む
       const st = P.FLASH + (i / rows) * span * 0.45, p = Math.max(0, Math.min(1, (e - st) / (span * 0.55)));
@@ -862,6 +881,7 @@ class Encounter {
   // バトルの上：全面カバー → 横じま流出
   drawOut(ctx, W, H) {
     const e = this.elapsed(), P = this.P, rows = Math.ceil(H / P.ROW);
+    if (P.clash) { this.drawClash(ctx, W, H, (i, n) => 1 - Math.max(0, Math.min(1, (e - P.OPEN - (i / n) * P.CLEAR * 0.45) / (P.CLEAR * 0.55)))); return; }
     if (e < P.OPEN) { for (let i = 0; i < rows; i++) { ctx.fillStyle = this.stripeColor(i); ctx.fillRect(0, i * P.ROW, W, P.ROW); } return; }
     for (let i = 0; i < rows; i++) {
       const st = P.OPEN + (i / rows) * P.CLEAR * 0.45, p = Math.max(0, Math.min(1, (e - st) / (P.CLEAR * 0.55)));
@@ -883,13 +903,13 @@ class Encounter {
 }
 // フィールドに重ねる前半（COVER で自分を外して BattleScene に替わる）
 class EncounterScene {
-  constructor(opt) { this.overlay = true; this.enemy = opt.enemy; this.onEnd = opt.onEnd; this.kind = opt.danger ? 'danger' : 'wild'; this.swapped = false; }
+  constructor(opt) { this.overlay = true; this.enemy = opt.enemy; this.onEnd = opt.onEnd; this.trainer = opt.trainer || null; this.kind = opt.kind || (opt.danger ? 'danger' : 'wild'); this.swapped = false; }
   enter() { Sound.stop(); this.enc = new Encounter(this.kind); }
   update() {
     if (this.swapped || this.enc.elapsed() < this.enc.P.COVER) return;
     this.swapped = true;   // 二重に切り替えない
     Game.pop();
-    Game.push(new BattleScene({ enemy: this.enemy, onEnd: this.onEnd, encounter: this.enc }));
+    Game.push(new BattleScene({ enemy: this.enemy, trainer: this.trainer, onEnd: this.onEnd, encounter: this.enc }));
   }
   draw(ctx) { this.enc.drawIn(ctx, CONFIG.W, CONFIG.H); }
 }

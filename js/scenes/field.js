@@ -13,6 +13,7 @@ class FieldScene {
     this.actor = null;      // カットシーン中に歩かせる人物 { x, y, sprite, path:[dir...], onDone }
     this.actorMove = 0;
     this.actorDir = 'up';
+    this.emote = null;      // 主人公の横の「！」 { t: 残りフレーム, onDone }
   }
 
   // 人物を path の順に1マスずつ歩かせ、終わったら onDone
@@ -86,6 +87,7 @@ class FieldScene {
     if (this.bump > 0) this.bump--;
     if (this.stepFx && this.stepFx.t > 0) this.stepFx.t--;
     if (this.ballFx) { const f = this.ballFx; f.t++; if (f.t >= 44) { this.ballFx = null; f.done(); } return; }   // ボールを取る演出中は操作不可
+    if (this.emote) { if (--this.emote.t <= 0) { const f = this.emote.onDone; this.emote = null; f && f(); } return; }   // 「！」が出ている間は操作不可
     if (this.updateActor()) return;   // カットシーン中は操作不可
     if (this.moving > 0) {
       this.moving--;
@@ -363,7 +365,8 @@ class FieldScene {
     const st = Game.state;
     st.dir = 'down';
     const actor = { x: st.x, y: st.y + 7, sprite: 'npc_rival' };
-    say('おーい！ ちょっと まてよ！', () => {
+    Sound.play('rivalMeet');   // 登場曲。戦闘の直前（EncounterScene）で止まり、戦闘後は町の曲に戻る
+    this.emote = { t: 45, onDone: () => say('おーい！ ちょっと まてよ！', () => {
       this.walkActor(actor, ['up', 'up', 'up', 'up', 'up', 'up'], () => {
         say('よぉ！ オレは ノブオ！\nおまえも モンスターを もらったのか。', () => {
           say(`ガーデンロードに いくまえに\nオレと しょうぶだ！ いけっ ${this.rivalMon().name}！`, () => this.rivalBattle(() => {
@@ -372,7 +375,7 @@ class FieldScene {
           }), 'ノブオ');
         }, 'ノブオ');
       });
-    }, 'ノブオ');
+    }, 'ノブオ') };
   }
   // ノブオの手持ち：主人公の御三家に有利なタイプの御三家（ブブは絵ができるまで外している）
   rivalMon() {
@@ -385,7 +388,7 @@ class FieldScene {
     const st = Game.state;
     const rm = this.rivalMon();
     const enemy = makeMonster(rm.id, 5);
-    Game.push(new BattleScene({ enemy, trainer: { name: 'ノブオ' }, onEnd: result => {
+    Game.push(new EncounterScene({ kind: 'rival', enemy, trainer: { name: 'ノブオ' }, onEnd: result => {
       Game.setFlag('rival1');
       if (result === 'lose') { Party.full(st); say('ま、そんなもんだろ。\nガーデンロードで きたえてこい！', after, 'ノブオ'); }
       else say(`くっ… ${rm.name}が まけるなんて！\nガーデンロードは ゆずってやるよ。`, after, 'ノブオ');
@@ -736,6 +739,12 @@ class FieldScene {
     const step = this.moving > 0 ? 1 + this.animStep : 0;
     const hs = this.heroSprite(st.dir, step);
     ctx.drawImage(hs, st.x * T - ox - camX + bx + Math.floor((T - hs.width) / 2), st.y * T - oy - camY + by + T - hs.height - 1);
+    if (this.emote) {   // 「！」のふきだし：ぴょこっと出る。頭の上だと画面上端の ADVENTURE NOTE に隠れるので右横に出す
+      const pop = Math.max(0, this.emote.t - 39), ex = st.x * T - camX + bx + T + 2, ey = st.y * T - camY + by + pop;
+      ctx.fillStyle = THEME.greenDark; ctx.fillRect(ex + 1, ey, 10, 14); ctx.fillRect(ex, ey + 1, 12, 12); ctx.fillRect(ex - 2, ey + 5, 2, 4);
+      ctx.fillStyle = '#fffdf2'; ctx.fillRect(ex + 1, ey + 1, 10, 12); ctx.fillRect(ex - 1, ey + 6, 2, 2);
+      ctx.fillStyle = '#d8231a'; ctx.fillRect(ex + 5, ey + 2, 2, 6); ctx.fillRect(ex + 5, ey + 9, 2, 2);
+    }
     // ラフの中：足元に芝を重ねる。重ねるのは「足が入っている行」のマスだけ（上から下へ歩くとき、出てきたマスの芝で顔が隠れないように）
     {
       const feetY = st.y * T - oy + T - 1, fy = Math.floor(feetY / T);

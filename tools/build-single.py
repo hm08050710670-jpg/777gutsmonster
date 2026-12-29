@@ -37,6 +37,9 @@ for name in ['guts_town', 'okumura_lab', 'wild_adventure', 'rival_battle']:
     path = f'assets/bgm/{name}.mp3'
     if os.path.exists(path):
         bgm_b64[path] = 'data:audio/mpeg;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+path = 'assets/bgm/rival_meet.wav'   # ノブオの登場曲だけ wav（継ぎ目なしループのため）
+if os.path.exists(path):
+    bgm_b64[path] = 'data:audio/wav;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 # 効果音（wav）も data: URI に
 if os.path.isdir('assets/sfx'):
     for f in sorted(os.listdir('assets/sfx')):
