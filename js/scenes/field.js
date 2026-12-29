@@ -364,7 +364,7 @@ class FieldScene {
   rivalApproach(ev) {
     const st = Game.state;
     st.dir = 'down';
-    const actor = { x: st.x, y: st.y + 7, sprite: 'npc_rival' };
+    const actor = { x: st.x, y: st.y + 7, img: 'nobuo', sprite: 'npc_rival', walk: true };
     Sound.play('rivalMeet');   // 登場曲。戦闘の直前（EncounterScene）で止まり、戦闘後は町の曲に戻る
     this.emote = { t: 45, onDone: () => say('おーい！ ちょっと まてよ！', () => {
       this.walkActor(actor, ['up', 'up', 'up', 'up', 'up', 'up'], () => {
@@ -724,15 +724,17 @@ class FieldScene {
     }
     // 御三家をえらぶとき：どんな姿か見せる（this.pickPreview = { id, ev, style }）
     if (this.pickPreview) this.drawPickPreview(ctx, frame, camX, camY);
-    // カットシーンの人物
-    if (this.actor) {
+    // カットシーンの人物（walk: true は足を動かして歩き、主人公より下のマスにいるときは主人公の手前に描く）
+    const drawActor = () => {
       const a = this.actor; let ax = 0, ay = 0;
       if (this.actorMove > 0) { const [dx, dy] = DIRS[this.actorDir]; const t = this.actorMove / (this.actorFrames || CONFIG.WALK_FRAMES); ax = dx * t * T; ay = dy * t * T; }
       const px = a.x * T - ax - camX + bx, py = a.y * T - ay - camY + by;
       if (a.mon) Mon.draw(ctx, a.mon, px - 4, py - 8, 1, this.actorDir === 'right');   // モンスター（24px箱・足元をマスに）
-      else if (a.img && Tiles.has(`${a.img}_${this.actorDir}0`)) { const im = Tiles.get(`${a.img}_${this.actorDir}0`); ctx.drawImage(im, px + Math.floor((T - im.width) / 2), py + T - im.height - 1); }
+      else if (a.img && Tiles.has(`${a.img}_${this.actorDir}0`)) { const walking = a.walk && (this.actorMove > 0 || (a.path && a.path.length > 0)); const im = Tiles.get(`${a.img}_${this.actorDir}${walking ? 1 + a.path.length % 2 : 0}`); ctx.drawImage(im, px + Math.floor((T - im.width) / 2), py + T - im.height - 1); }
       else ctx.drawImage(Gfx.get(a.sprite), px, py - 2);
-    }
+    };
+    const actorFront = !!(this.actor && this.actor.walk && this.actor.y > st.y);
+    if (this.actor && !actorFront) drawActor();
     // 主人公
     // 歩き：1歩の間ずっと歩きコマ（1歩ごとに歩き1／歩き2を交互）。止まったら立ち
     //   ※以前は1歩8コマのうち3コマしか歩きコマが出ず、滑って見えた
@@ -751,6 +753,7 @@ class FieldScene {
       const xs = this.moving > 0 && DIRS[st.dir][1] === 0 ? [st.x, st.x - DIRS[st.dir][0]] : [st.x];
       for (const fx of xs) this.drawRoughFront(ctx, fx, fy, fx * T - camX + bx, fy * T - camY + by);
     }
+    if (actorFront) drawActor();
     if (useImg) for (const [px, py] of frontTrees) ctx.drawImage(Tiles.get('tree'), px - 8, py - 16);
   }
 }
