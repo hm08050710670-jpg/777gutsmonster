@@ -143,9 +143,9 @@ HEADS['bob'] = dict(down="""
 .AHHGHHHHGHHA.
 .AHHGHHGHGHHA.
 AHHHHHHHHHHHHA
-AHGHFFFFFFHGHA
-.AHHFAFFAFHHA.
-..AAFAFFAFAA..
+AHGFFFFFFFFGHA
+.AHFFAFFAFFHA.
+..AFFAFFAFFA..
 ...AFFFFFFA...
 """, up="""
 ....AAAAAA....
@@ -181,9 +181,9 @@ HEADS['straight'] = dict(down="""
 .AHHHHHHGHHHA.
 .AHHHHGHGHHHA.
 AHGHHHGHHHHGHA
-AHGHFFFFFFHGHA
-.AHHFAFFAFHHA.
-.AHHFAFFAFHHA.
+AHGFFFFFFFFGHA
+.AHFFAFFAFFHA.
+.AHFFAFFAFFHA.
 ..AAFFFFFFAA..
 """, up="""
 ....AAAAAA....
@@ -208,7 +208,7 @@ AHGHHGHGHHHGHA
 ...AFAFFHHGHHA
 ..AFFAFFHHGHHA
 ...AFFFFHHHHA.
-....AFFFHHHA..
+....AFFFHAAA..
 """)
 # くせのある短髪（うしろにつむじ）
 HEADS['messy'] = dict(down="""
@@ -304,10 +304,10 @@ AFHDDDDDDDDHFA
 ..AHFFHDDHHHA.
 ..AFFFFHHHHHA.
 ..AFFFFFHHHHHA
-...AFFFFHHHHHA
-..GGGGGGGHHHA.
-..AGFAFGHHHHA.
-...AFAFFHHAA..
+..AGGGGGHHHHHA
+..AGFAFFHHHHA.
+..AFFAFFHHHHA.
+...AFFFFHHAA..
 ....AFFFHA....
 """)
 # 横に流した短髪
@@ -531,10 +531,10 @@ AFHHHHHHHHHHFA
 ..AHHHHHHHHHA.
 ..AHHHHHHHHHA.
 ..AHFHFHHHHHHA
-...AFFFFHHHHHA
-..GGGGGGGDDDA.
+..AGGGGGHHHHHA
 ..AWGAFFDDDDA.
-...AFAFFDDAA..
+..AFFAFFDDDDA.
+...AFFFFDDAA..
 ....AFFFDA....
 """)
 
@@ -603,11 +603,25 @@ def draw(p, d, s, hero):
     return im
 
 
+def check(npc, hero):
+    """縁（透明に接するドット）はすべて主人公と同じ1色、目は主人公と同じ位置（正面・横）"""
+    for n in P:
+        for d in DIRS:
+            for s in range(3):
+                im = npc[f'{n}_{d}{s}']; on = lambda x, y: 0 <= x < W and 0 <= y < H and im.getpixel((x, y))[3] > 0
+                for y in range(H):
+                    for x in range(W):
+                        if on(x, y) and not (on(x - 1, y) and on(x + 1, y) and on(x, y - 1) and on(x, y + 1)): assert im.getpixel((x, y)) == OUT, ('縁の色', n, d, s, x, y)
+            for x, y in {'down': ((5, 8), (8, 8), (5, 9), (8, 9)), 'left': ((5, 7), (5, 8)), 'right': ((8, 7), (8, 8))}.get(d, ()):
+                assert hero[f'hm_{d}0'].getpixel((x, y)) == OUT == npc[f'{n}_{d}0'].getpixel((x, y)), ('目の位置', n, d, x, y)
+
+
 if __name__ == '__main__':
     hero = cells('assets/hero.png', 'assets/hero.json'); npc = cells('assets/npc.png', 'assets/npc.json')
     for n, p in P.items():
         for d in DIRS:
             for s in range(3): npc[f'{n}_{d}{s}'] = draw(p, d, s, hero)
+    check(npc, hero)
     RH = max(s.height for s in npc.values()); SW = 320; x = y = 0; meta = {}
     sheet = Image.new('RGBA', (SW, RH * 40))
     for k, s in npc.items():
