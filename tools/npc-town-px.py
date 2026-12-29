@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""街の人（11人）を主人公と同じドットの基準で描く → assets/npc.png + npc.json の該当コマだけ差し替え
+"""登場人物（街の人11人・コースの2人・名前のある6人）を主人公と同じドットの基準で描く → assets/npc.png + npc.json の該当コマだけ差し替え
    基準：1コマ 14×18 ドット、輪郭は主人公と同じ1色、ベタ塗り（にじみなし・10色前後）、歩きは主人公の体の動きをそのまま使う
    頭（上から11行）は下の文字絵、体（下7行）は assets/hero.png の体を服の色に塗り替える。右向きの頭は左向きの反転
    npc-px.py で npc.png を作り直したときは、続けてこれを実行する（何度実行しても同じ結果）
@@ -377,8 +377,169 @@ AHHHHHHHHHHHHA
 ....AFFFFA....
 """)
 
-# 人ごとの色（F肌 H髪 G髪の明るい所／メガネ D髪の影 Y帽子 L帽子の明るい所 B帽子の帯）
-#   shirt=服, shade=服の影, neck=えり元, pants=ズボン, shoe=くつ, bare=そでなし, leg='skirt'(スカート)／'shorts'(半ズボン)
+# ホリ：丸いマッシュ
+HEADS['hori'] = dict(down="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHHHHHHHHHA.
+.AHGGHHHHGHHA.
+AHGHHHHHHGHGHA
+AHHHHGHHGHHHHA
+AHHHHHHHHHHHHA
+AFHFFFFFFFFHFA
+""" + FACE, up="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHHHHHHHHHA.
+.AHGHHHHHHGHA.
+AHHHHGGGGHHHHA
+AHHHHHHHHHHHHA
+AHHHHHHHHHHHHA
+AFHHHHHHHHHHFA
+""" + NAPE, left="""
+.....AAAAA....
+...AAHHHHHAA..
+..AHHHHHHHGHA.
+..AGHHHHHGHHA.
+..AGHHHHHHHHHA
+..AHHHHHHHHHHA
+..AHFFFHFHHHHA
+""" + SIDE)
+# クガ：まん中分けのくせ毛・ひげ（B）
+HEADS['kuga'] = dict(down="""
+...AAA..AAA...
+..AHHHAAHHHA..
+.AHGHHHHHHGHA.
+.AHHGHHHHGHHA.
+AHGHHHFFHHHGHA
+AHHHHFFFFHHHHA
+AHHHFFFFFFHHHA
+AFHFFFFFFFFHFA
+.AFFFAFFAFFFA.
+..AFFAFFAFFA..
+...AFBBBBFA...
+""", up="""
+...AAA..AAA...
+..AHHHAAHHHA..
+.AHGGHHHHGGHA.
+.AHHGHHHHGHHA.
+AHHHHHHHHHHHHA
+AHHGGHHHHHHHHA
+AHHHHHHHHHHHHA
+AHHHHHHHHHHHHA
+""" + NAPE, left="""
+....AAA.AAA...
+...AHHHAHHHA..
+..AHGHHHHGGHA.
+..AHHHHHHGGHA.
+..AHFFHHHHHHHA
+..AFFFFHHHHHHA
+...AFFFFHHHHHA
+...AFAFFFHHHA.
+..AFFAFFFHHHA.
+...ABFFFHHAA..
+....ABBFHA....
+""")
+# ブンタ：片側に流した髪
+HEADS['bunta'] = dict(down="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHGGHHHHHHA.
+.AHGGHHHHHHHA.
+.AHGHHFFFHHHA.
+AHHHHFFFFFHHHA
+AHHHFFFFFFFHHA
+AFHHFFFFFFFHFA
+.AFHFAFFAFFFA.
+..AFFAFFAFFA..
+...AFFFFFFA...
+""", up="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHHHHHGGHHA.
+.AHHHHHHHGGHA.
+.AHHHHHHHHGHA.
+AHHHHHAAHHHHHA
+AHHHHHHHHHHHHA
+AHHGGGGGGGGHHA
+""" + NAPE, left="""
+.....AAAAA....
+...AAHHHHHAA..
+..AHGGGHHHHHA.
+..AGGHHHHHHHA.
+..AHHHHHHHHHHA
+..AFFFHHHHHHHA
+...AFFFHFHHHHA
+""" + SIDE)
+# シンジ：前髪を上げたまん中分け
+HEADS['shinji'] = dict(down="""
+...AAA..AAA...
+..AGHHAAHHGA..
+.AGGHHHHHHGGA.
+.AGHHHHHHHHGA.
+AHHHHFFFFHHHHA
+AHHHFFFFFFHHHA
+AHHFFFFFFFFHHA
+AFHFFFFFFFFHFA
+""" + FACE, up="""
+...AAA..AAA...
+..AGHHAAHHGA..
+.AGGHHHHHHGGA.
+.AHGHHHHHHGHA.
+AHHHHHHHHHHHHA
+AHHHHHAAHHHHHA
+AHHHHHHHHHHHHA
+AHHHHHHHHHHHHA
+""" + NAPE, left="""
+....AAA.AAA...
+...AHHGAGHHA..
+..AHHGHHGHHHA.
+..AFHHHHHHHHA.
+..AFFHHHHHHHHA
+..AFFFHHHHHHHA
+...AFFFHHHHHHA
+""" + SIDE)
+# オクムラ博士：黒髪・白く光るメガネ（W）
+HEADS['prof'] = dict(down="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHHHHHHHHHA.
+.AHHHHHHHHHHA.
+.AHHHHHHHHHHA.
+.AHFHHFFHHFHA.
+AHFFFFFFFFFFHA
+AFGGGGFFGGGGFA
+.AWWGAGGAGWWA.
+..AFFAFFAFFA..
+...AFFFFFFA...
+""", up="""
+....AAAAAA....
+..AAHHHHHHAA..
+.AHHHHHHHHHHA.
+.AHHHHHHHHHHA.
+.AHHHHHHHHHHA.
+.AHHHHHHHHHHA.
+AHHHHHHHHHHHHA
+AFHHHHHHHHHHFA
+.AFHHHHHHHHFA.
+..AFFHHHHFFA..
+...AFFFFFFA...
+""", left="""
+.....AAAAA....
+...AAHHHHHAA..
+..AHHHHHHHHHA.
+..AHHHHHHHHHA.
+..AHHHHHHHHHA.
+..AHFHFHHHHHHA
+...AFFFFHHHHHA
+..GGGGGGGDDDA.
+..AWGAFFDDDDA.
+...AFAFFDDAA..
+....AFFFDA....
+""")
+
+# 人ごとの色（F肌 H髪 G髪の明るい所／メガネ D髪の影 W光るレンズ Bひげ Y帽子 L帽子の明るい所 B帽子の帯）
+#   shirt=服, shade=服の影, neck=えり元, pants=ズボン, shoe=くつ, tie=ネクタイ, bare=そでなし, leg='skirt'(スカート)／'shorts'(半ズボン)
 P = {
  'v22': dict(head='bob', F='ffc68c', H='37373c', G='5a5a5f', shirt='557d9b', shade='41637f', neck='ffc68c', pants='557d9b', shoe='fff0a5', bare=True, leg='skirt'),
  'v23': dict(head='straw', F='f3be91', H='734637', D='5a352c', Y='ebb95f', L='f8d58a', B='5f2d23', shirt='c3d2a0', shade='9bac7a', neck='b9a582', pants='28324f', shoe='f8f6ee'),
@@ -391,6 +552,16 @@ P = {
  'v12': dict(head='long', F='f3be83', H='76513b', G='a16f4a', shirt='ddd0b2', shade='b09a7b', neck='b09a7b', pants='2c3036', shoe='f8f6ee'),
  'v25': dict(head='straw', F='f5c396', H='734632', D='5a3527', Y='f0be64', L='fadb92', B='5a2319', shirt='9bd2ff', shade='78aee0', neck='c8b9aa', pants='1e2d5a', shoe='f8f6ee'),
  'v05': dict(head='grandpa', F='fac891', H='9b9b9b', G='bebebe', shirt='c38c2d', shade='99691f', neck='ebd7aa', pants='644632', shoe='f0d2af'),
+ # コースの人
+ 'v04': dict(head='messy', F='f8cd95', H='424244', D='2c2c2e', shirt='667e8a', shade='4c626d', neck='b0a890', pants='2c2c30', shoe='f8f6ee'),
+ 'v24': dict(head='sunhat', F='ffd79a', H='5a3628', G='7e4e36', Y='f6d27e', L='ffe8a8', B='7e5236', shirt='fc9c7e', shade='de785c', neck='fff0d2', pants='fc9c7e', shoe='f8f6ee', bare=True, leg='skirt'),
+ # 名前のある人
+ 'v15': dict(head='swept', F='f6ba82', H='4e3434', G='6a4a46', D='3a2426', shirt='cf9c3c', shade='a67826', neck='664242', pants='4a2e30', shoe='f8f6ee'),
+ 'npc_prof': dict(head='prof', F='fcca8a', H='343638', G='1e1e20', D='664236', W='ffffff', shirt='ffffff', shade='d4d8e0', neck='1e2a5a', pants='343638', shoe='ffffff', tie='1e2a5a'),
+ 'hori': dict(head='hori', F='ffdb98', H='1e1e20', G='424244', D='141416', shirt='faf0dc', shade='d2baa2', neck='d2baa2', pants='1e1e22', shoe='ffffff'),
+ 'kuga': dict(head='kuga', F='ffd290', H='1e1e20', G='4a4a4c', D='141416', B='6b574c', shirt='f3e6d4', shade='d0bfae', neck='d0bfae', pants='1e1e22', shoe='ffffff'),
+ 'bunta': dict(head='bunta', F='ffd28a', H='242426', G='4a4a4c', D='18181a', shirt='f2dec4', shade='c6ae8a', neck='ffd28a', pants='1e1e22', shoe='ffffff'),
+ 'shinji': dict(head='shinji', F='ffc68a', H='262222', G='423a36', D='181416', shirt='e0d2b0', shade='b8a282', neck='b09a7b', pants='23262a', shoe='ffffff'),
 }
 DIRS = ['down', 'up', 'left', 'right']
 
@@ -425,6 +596,10 @@ def draw(p, d, s, hero):
                 if p.get('bare') and x in (3, 10): v = c[SKIN]
             if q == PANTS and p.get('leg') and y > 14: v = c[SKIN]     # すそから下は素足
             im.putpixel((x, y), v)
+    if p.get('tie'):   # ネクタイ：正面はまん中2ドット、横は前側の1ドット
+        for y in range(HEAD, 14):
+            xs = [x for x in range(W) if base.getpixel((x, y)) in (SHIRT, SHADE)]
+            for x in {'down': (6, 7), 'left': xs[:1], 'right': xs[-1:]}.get(d, ()): im.putpixel((x, y), hx(p['tie']))
     return im
 
 
