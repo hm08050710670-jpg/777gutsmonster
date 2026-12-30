@@ -275,19 +275,19 @@ const DATA = {
       ],
     },
     heal: {
-      name: 'かいふくの いえ', indoor: true, bgm: 'town',
+      name: 'かいふくの いえ', indoor: true, bgm: 'town', image: 'assets/maps/heal_room.png',   // 病院風の一枚絵（tools/heal-room.py）。rows は当たり判定（#：植木・長いす）
       rows: [
         'XXXXXXXXXX',
         'X........X',
         'X...s..p.X',
         'XCCCCCCCCX',
         'X........X',
-        'X....m...X',
+        'X#...m.##X',
         'XXXXXXXXXX',
       ],
       events: [
         { x: 5, y: 5, kind: 'warp', to: { map: 'town', x: 4, y: 15, dir: 'down' } },
-        { x: 4, y: 2, kind: 'npc', img: 'v12', sprite: 'npc_nurse', dir: 'down', heal: true, name: 'うけつけ',
+        { x: 4, y: 2, kind: 'npc', img: 'nurse', sprite: 'npc_nurse', dir: 'down', heal: true, name: 'うけつけ',
           text: 'ようこそ かいふくの いえへ。\nなかまを げんきに してあげますね。' },
       ],
     },
@@ -739,19 +739,19 @@ const DATA = {
       ],
     },
     heal2: {
-      name: 'かいふくの いえ', indoor: true, bgm: 'town',
+      name: 'かいふくの いえ', indoor: true, bgm: 'town', image: 'assets/maps/heal_room.png',   // 病院風の一枚絵（tools/heal-room.py）。rows は当たり判定（#：植木・長いす）
       rows: [
         'XXXXXXXXXX',
         'X........X',
         'X...s..p.X',
         'XCCCCCCCCX',
         'X........X',
-        'X....m...X',
+        'X#...m.##X',
         'XXXXXXXXXX',
       ],
       events: [
         { x: 5, y: 5, kind: 'warp', to: { map: 'town2', x: 3, y: 3, dir: 'down' } },
-        { x: 4, y: 2, kind: 'npc', img: 'v12', sprite: 'npc_nurse', dir: 'down', heal: true, name: 'うけつけ',
+        { x: 4, y: 2, kind: 'npc', img: 'nurse', sprite: 'npc_nurse', dir: 'down', heal: true, name: 'うけつけ',
           text: 'ようこそ ガーデンプレースの かいふくの いえへ。\nなかまを げんきに してあげますね。' },
       ],
     },

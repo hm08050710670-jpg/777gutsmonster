@@ -674,7 +674,7 @@ class FieldScene {
   }
   // 起動時に一枚絵マップを全部読み込んでおく（入った瞬間に絵がまだ無くて一瞬暗くなるのを防ぐ）
   static preloadMapImages() {
-    const paths = Object.values(DATA.MAPS).map(m => m.image).filter(Boolean);
+    const paths = [...new Set(Object.values(DATA.MAPS).map(m => m.image).filter(Boolean))];   // 同じ絵を使う部屋（かいふくの いえ2か所）は1回だけ。2回待つと片方の onload が上書きされて起動が止まる
     const ready = im => new Promise(res => { if (im.complete) return res(); im.onload = im.onerror = () => res(); });
     return Promise.all(paths.map(p => { const im = FieldScene.mapImage(p); return ready(im).then(() => (im.decode ? im.decode().catch(() => {}) : null)); }));   // decode まで済ませて描画時の引っかかりも無くす
   }
