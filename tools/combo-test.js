@@ -39,7 +39,7 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     const label = () => page.evaluate(() => { const f = Puzzle.fx && Puzzle.fx.state, e = document.querySelector('.pz-combo'); if (!f || !f.n || !e || !e.width) return ''; const g = e.getContext('2d'), w = e.width, h = e.height, em = (x, y, a, b) => g.getImageData(x, y, a, b).data.every((v, i) => i % 4 !== 3 || !v); return { n: f.n, small: f.small, inside: em(0, 0, w, 1) && em(0, h - 1, w, 1) && em(0, 0, 1, h) && em(w - 1, 0, 1, h) }; });
     const run = async (name, shots) => {
       await play(name); let seen = [];
-      for (let i = 0; i < 400; i++) { const l = await label(); if (l) { if (!seen.includes(l.n)) { seen.push(l.n); if (shots && (l.n === 2 || l.n === 5 || l.n === 8)) { await page.waitForTimeout(150); await page.screenshot({ path: `${OUT}/${c.n}_${l.n}.png` }); } } } if (await page.evaluate(() => !!window.last)) break; await page.waitForTimeout(15); }
+      for (let i = 0; i < 400; i++) { const l = await label(); if (l) { if (!seen.includes(l.n)) { seen.push(l.n); if (shots && (l.n >= 2 && l.n <= 8)) { await page.waitForTimeout(150); await page.screenshot({ path: `${OUT}/${c.n}_${l.n}.png` }); } } } if (await page.evaluate(() => !!window.last)) break; await page.waitForTimeout(15); }
       await page.waitForTimeout(330); const end = await label(); if (shots) await page.screenshot({ path: `${OUT}/${c.n}_end.png` });
       const r = await page.evaluate(() => ({ log, last })); r.seen = seen; r.end = end; r.cnt = a => r.log.filter(e => e.a === a).length; r.combo = r.last && r.last.r.combo; return r;
     };

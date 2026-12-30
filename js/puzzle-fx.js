@@ -26,7 +26,14 @@ const PuzzleFx = board => {
   // ---- コンボ数の文字：消えた場所に大きく出て、つぎのコンボが来ると小さくなってその場に残る ----
   //   端末によって文字の縁取りの出方が変わらないよう、CSS ではなく canvas に描く
   const BIG = .17, SMALL = .062, SHOW = 1000, OUT = 220;   // 文字の大きさ（盤面の幅に対する比）、最後に見せる時間・消える時間（ms）
-  const colorOf = n => (n >= 8 ? '#ff3a28' : n >= 6 ? '#ff9a1f' : n >= 4 ? '#ffe02e' : '#ffffff');
+  // 色は1コンボごとに変わる：2 白、3 水色、4 黄色、5 オレンジ、6 赤、7以上 レインボー。[上, 中, 下] で上を明るくしてつやを出す
+  const COLORS = [['#ffffff', '#ffffff', '#dff1ff'], ['#ffffff', '#7fecff', '#1fc0ff'], ['#ffffd0', '#fff02e', '#ffc400'], ['#fff0a0', '#ffac1f', '#ff6a00'], ['#ffc0a0', '#ff4030', '#ea0f1e']];
+  const RAINBOW = ['#3fd6ff', '#4dffb0', '#e4ff3a', '#ffd21f', '#ff8a2e', '#ff4d9a'];
+  function paint(g, n, x, w, base, z) {   // x = 文字の左端、w = 全体の幅、base = 文字の下端
+    const c = COLORS[n - 2], p = c ? g.createLinearGradient(0, base - z * 1.2, 0, base) : g.createLinearGradient(x, 0, x + w, 0);
+    if (c) { p.addColorStop(.08, c[0]); p.addColorStop(.5, c[1]); p.addColorStop(1, c[2]); } else RAINBOW.forEach((v, i) => p.addColorStop(i / 5, v));
+    return p;
+  }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const font = z => `${z}px PzCombo, Arial Narrow, Arial, sans-serif`;
   // 1文字ずつ少し間をあけて並べる（縁取りで字がくっつかないように）。戻り値 w = 全体の幅
@@ -39,7 +46,7 @@ const PuzzleFx = board => {
     const { out, w } = layout(g, n, z), base = y + z * .52;
     g.globalAlpha = alpha; g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.strokeStyle = '#0a0f0a'; g.lineWidth = z * .26; for (const [c, px, s] of out) { g.font = font(s); g.strokeText(c, x - w / 2 + px, base); }
-    g.fillStyle = colorOf(n); for (const [c, px, s] of out) { g.font = font(s); g.fillText(c, x - w / 2 + px, base); }
+    g.fillStyle = paint(g, n, x - w / 2, w, base, z); for (const [c, px, s] of out) { g.font = font(s); g.fillText(c, x - w / 2 + px, base); }
   }
   function draw() {
     raf = 0; const W = board.clientWidth, H = board.clientHeight, d = Math.min(3, window.devicePixelRatio || 1), t = performance.now(), g = cv.getContext('2d');
