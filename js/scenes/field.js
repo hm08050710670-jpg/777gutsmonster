@@ -608,7 +608,7 @@ class FieldScene {
       case 'S': grass(); this.drawProp(ctx, 'sign', px, py); return true;
       case '=': grass(); this.drawProp(ctx, 'fence', px, py); return true;
       case 'Q': ctx.drawImage(Tiles.variant('stone', 5, tx, ty), px, py); return true;
-      case 'L': grass(); if (Tiles.has('lamp')) this.drawProp(ctx, 'lamp', px, py); else ctx.drawImage(Gfx.get('lamp', 1, false, 'gGh'), px, py); return true;
+      case 'L': grass(); if (Tiles.has('lamp')) { if (ty > Game.state.y) this.frontLamps.push([px, py]); else this.drawProp(ctx, 'lamp', px, py); } else ctx.drawImage(Gfx.get('lamp', 1, false, 'gGh'), px, py); return true;
       case 'B': if (this.map.golf && Tiles.has('pd_c0')) { grass(); this.drawBlob(ctx, 'pd', c => c === '~' || c === 'B', tx, ty, px, py); ctx.drawImage(Tiles.get(this.tileAt(tx, ty - 1) === '~' || this.tileAt(tx, ty + 1) === '~' ? 'bridge_v' : 'bridge_h'), px, py, T, T); return true; }
         ctx.drawImage(Tiles.auto('water', 15, tx, ty), px, py); if (Tiles.has('bridge')) { ctx.drawImage(Tiles.get('bridge'), px, py); return true; } return false;   // 橋
     }
@@ -695,6 +695,7 @@ class FieldScene {
     const cx0 = Math.floor(camX / T), cy0 = Math.floor(camY / T);
     const useImg = Tiles.ready && (!this.map.indoor || !!this.map.tileset);   // 屋内は tileset 指定のあるマップだけ画像タイル
     const trees = [];
+    this.frontLamps = [];   // 主人公より下の行の街灯：主人公の後で描く（街灯の上に乗って見えないように）
     const bgImg = this.map.image ? FieldScene.mapImage(this.map.image) : null;   // 一枚絵マップ：タイルの代わりに絵を敷く（rows は当たり判定だけ）
     if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, -camX + bx, -camY + by);
     else if (!this.map.image) for (let ty = cy0 - 1; ty <= cy0 + Math.ceil(H / T) + 1; ty++) {
@@ -769,6 +770,7 @@ class FieldScene {
       for (const fx of xs) this.drawRoughFront(ctx, fx, fy, fx * T - camX + bx, fy * T - camY + by);
     }
     if (actorFront) drawActor();
+    for (const [px, py] of this.frontLamps) this.drawProp(ctx, 'lamp', px, py);
     if (useImg) for (const [px, py] of frontTrees) ctx.drawImage(Tiles.get('tree'), px - 8, py - 16);
   }
 }
