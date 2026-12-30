@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""かいふくの いえ（2か所共通）の病院風の内装と、受付の看護師を描く（オリジナル。採用：B 水色×ピンク）
+"""かいふくの いえ（2か所共通）の病院風の内装と、受付の看護師を描く（オリジナル。採用：水色×ピンク。2026-12-30 に外観とそろえて壁をレンガ、床をベージュ、ふち線を濃い色に）
   assets/maps/heal_room.png   160×112（10×7マス）の一枚絵。当たり判定は js/data.js の heal / heal2 の rows
   assets/npc.png + npc.json   nurse_down0 だけを追加・差し替え（ほかの人物はそのまま。何度実行しても同じ結果）
   十字は赤にしない（赤十字の標章は使用が制限されているため、ピンクにしている）
@@ -8,7 +8,7 @@ import json, os
 from PIL import Image, ImageDraw
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 def h(s): s=s.lstrip('#'); return tuple(int(s[i:i+2],16) for i in (0,2,4))+(255,)
-P=dict(wall='#f6f7fb',wall2='#e2e8f4',low='#a9cdf0',low2='#7ba9d8',floor='#eef3f9',floor2='#dbe6f2',line='#c3d2e4',cnt='#fdfdff',cntS='#cdd9ea',acc='#ee7f9f',mat='#f0a3b8',mat2='#cf7690',wood='#cdd8e6',out='#5d7396',seat='#f2a9bd',seat2='#d17f96')
+P=dict(wall='#f6f7fb',wall2='#e2e8f4',low='#a9cdf0',low2='#7ba9d8',floor='#ecdcc0',floor2='#e0ceac',line='#c8b48e',cnt='#fdfdff',cntS='#cdd9ea',acc='#ee7f9f',mat='#f0a3b8',mat2='#cf7690',wood='#cdd8e6',out='#1c1824',seat='#f2a9bd',seat2='#d17f96')
 
 def room():
     im=Image.new('RGBA',(160,112),h(P['wall'])); d=ImageDraw.Draw(im)
@@ -19,11 +19,15 @@ def room():
         for x in range(16,144,16):
             R(x,y,16,16,P['floor'] if (x//16+y//16)%2 else P['floor2']); R(x,y+15,16,1,P['line']); R(x+15,y,1,16,P['line'])
     # outer wall tops
-    top='#d3dbe8'
+    top='#505c6a'
     R(0,0,160,4,top); R(0,0,16,112,top); R(144,0,16,112,top); R(0,96,160,16,top)
     R(15,4,1,92,P['out']); R(144,4,1,92,P['out']); R(15,96,130,1,P['out']); R(16,3,128,1,P['out'])
     # back wall 4..32
-    R(16,4,128,28,P['wall']); R(16,4,128,2,P['wall2']); 
+    R(16,4,128,28,P['wall']); R(16,4,128,15,'#a8523c'); R(16,4,128,2,'#8c3e2e')
+    for y in range(6,19,3):   # レンガの目地
+        R(16,y,128,1,'#8c3e2e')
+        if y<18:
+            for x in range(17,141,6): R(x+(y//3%2)*3,y+1,1,2,'#8c3e2e')
     R(16,20,128,10,P['low']); R(16,19,128,1,P['cnt']); R(16,27,128,3,P['low2'])
     R(16,30,128,2,P['out'])
     R(16,32,128,2,P['line'])   # shadow
