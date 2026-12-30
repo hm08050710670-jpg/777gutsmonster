@@ -4,23 +4,48 @@
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const FACE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
-// 受付で回復しているあいだの「間」：会話ウィンドウのまま 回復音を鳴らし、「・」が音に合わせて 3つ ならぶ。終わるまで操作は受けない
-//   時間は壁時計で測るので、ミュートや音源なしでも同じ長さで進む
+// 受付の回復：なかまの数だけ ガッツボールを カウンターに 1つずつ置く → 回復音と「・ ・ ・」に合わせて ボールが光る → 手元に もどす。終わるまで操作は受けない
+//   時間は壁時計で測るので、ミュートや音源なしでも同じ長さで進む。ボールは FieldScene.draw の途中（受付の手前・主人公の奥）で描く
 class HealScene {
-  constructor(name, onDone) {
-    this.overlay = true; this.onDone = onDone;
-    this.win = new DialogScene({ text: '・ ・ ・', name }); this.win.chars = 0;
+  constructor(field, ev, count, onDone) {
+    this.overlay = true; this.field = field; this.ev = ev; this.count = count; this.onDone = onDone;
+    this.tSet = count * HealScene.SET + HealScene.REST; this.tHeal = this.tSet + HealScene.SEC; this.tEnd = this.tHeal + HealScene.BACK;
+    this.talk = new DialogScene({ text: ev.text, name: ev.name });   // 置いているあいだは 受付のせりふ（最後のページ）を出したまま
+    this.talk.page = Math.ceil(this.talk.lines.length / 2) - 1; this.talk.chars = this.talk.pageTotal();
+    this.dots = new DialogScene({ text: '・ ・ ・', name: ev.name });
+    this.landed = 0; this.healing = false;
   }
-  enter() { this.t0 = performance.now(); if (Sound.playSfx('heal')) Sound.duck(HealScene.SEC); }
+  enter() { this.t0 = performance.now(); this.field.healFx = this; }
+  exit() { this.field.healFx = null; }
   elapsed() { return (performance.now() - this.t0) / 1000; }
   update() {
-    this.win.chars = Math.min(3, 1 + Math.floor(this.elapsed() / HealScene.STEP)) * 2 - 1;
-    if (this.elapsed() >= HealScene.SEC) { Game.pop(); this.onDone(); }
+    const t = this.elapsed(), landed = Math.min(this.count, Math.floor(t / HealScene.SET));
+    if (landed > this.landed) { this.landed = landed; Sound.playSfx('healSet'); }
+    if (t >= this.tSet && !this.healing) { this.healing = true; if (Sound.playSfx('heal')) Sound.duck(HealScene.SEC); }
+    this.dots.chars = Math.max(0, Math.min(3, 1 + Math.floor((t - this.tSet) / HealScene.STEP))) * 2 - 1;
+    if (t >= this.tEnd) { Game.pop(); this.onDone(); }
   }
-  draw(ctx, frame) { this.win.draw(ctx, frame); }
+  // (cx, y)：カウンターの天板で ボールを置く列の中央／(hx, hy)：主人公の手元
+  drawBalls(ctx, cx, y, hx, hy) {
+    const t = this.elapsed(), h = t - this.tSet, back = Math.max(0, Math.min(1, (t - this.tHeal) / HealScene.BACK));
+    for (let i = 0; i < this.count; i++) {
+      const k = Math.min(1, t / HealScene.SET - i); if (k <= 0 || back >= 1) continue;
+      const x = cx + Math.round((i - (this.count - 1) / 2) * 13), q = back > 0 ? 1 - back : k;   // q：0＝手元、1＝カウンターの上
+      const bx = Math.round(hx + (x - hx) * q), by = Math.round(hy + (y - hy) * q - Math.sin(Math.PI * q) * 8);
+      const beat = h >= 0 && back === 0 ? h % HealScene.STEP : 1, last = h >= HealScene.STEP * 3;   // 音の区切りごとに光る。最後の「キラッ」は長め
+      const glow = last ? Math.max(0, 1 - (h - HealScene.STEP * 3) / 0.6) : Math.max(0, 1 - beat / 0.3);
+      if (h >= 0 && back === 0 && glow > 0) { ctx.fillStyle = `rgba(255,247,176,${(glow * 0.85).toFixed(2)})`; ctx.beginPath(); ctx.arc(bx, by - 5.5, 7.5, 0, Math.PI * 2); ctx.fill(); }
+      FieldScene.drawGutsBall(ctx, bx, by);
+      if (last && back === 0 && glow > 0) for (let s = 0; s < 4; s++) { const a = s * Math.PI / 2 + Math.PI / 4, d = 7 + (1 - glow) * 5; ctx.fillStyle = '#fff7b0'; ctx.fillRect(Math.round(bx + Math.cos(a) * d) - 1, Math.round(by - 6 + Math.sin(a) * d) - 1, 2, 2); }
+    }
+  }
+  draw(ctx, frame) { (this.healing ? this.dots : this.talk).draw(ctx, frame); }
 }
+HealScene.SET = 0.28;   // ボールを1つ置く時間
+HealScene.REST = 0.2;   // 置き終わってから回復音までの間
 HealScene.SEC = 1.9;    // 回復にかかる時間（heal.wav と同じ長さ）
-HealScene.STEP = 0.38;  // 「・」の間隔（tools/heal-audio.py の STEP と同じ）
+HealScene.STEP = 0.38;  // 「・」と光の間隔（tools/heal-audio.py の STEP と同じ）
+HealScene.BACK = 0.25;  // ボールを手元にもどす時間
 
 class FieldScene {
   constructor() {
@@ -210,9 +235,10 @@ class FieldScene {
     if (ev.prof) { this.talkProf(ev); return; }
     if (ev.kaede) { this.talkKaede(ev); return; }
     if (ev.heal) {
+      BattleScene.ball();   // ボールの絵を先に読み込んでおく
       say(ev.text, () => {
         if (!st.party.length) { say('なかまが いないみたいですね。', () => Save.auto(st), ev.name); return; }
-        Game.push(new HealScene(ev.name, () => {
+        Game.push(new HealScene(this, ev, st.party.length, () => {
           Party.full(st);
           say('なかまは げんきに なった！', () => Save.auto(st), ev.name);
         }));
@@ -762,6 +788,10 @@ class FieldScene {
       }
       else if (ev.kind === 'item') { if (ev.item === 'ガッツボール') FieldScene.drawGutsBall(ctx, sx + T / 2, sy + T - 2); else { ctx.fillStyle = '#e8503c'; ctx.fillRect(sx + 5, sy + 6, 6, 7); ctx.fillStyle = '#fff'; ctx.fillRect(sx + 5, sy + 6, 6, 3); ctx.fillStyle = '#1a1a20'; ctx.fillRect(sx + 4, sy + 5, 8, 1); ctx.fillRect(sx + 4, sy + 13, 8, 1); } }
       else if (ev.sprite) { const im = this.npcSprite(ev); ctx.drawImage(im, sx + Math.floor((T - im.width) / 2), sy + T - im.height - 1); this.drawRoughFront(ctx, ev.x, ev.y, sx, sy); }
+    }
+    if (this.healFx) {   // 回復中：受付の前のカウンターに なかまのボールをならべる
+      const e = this.healFx.ev;
+      this.healFx.drawBalls(ctx, e.x * T - camX + T / 2, (e.y + 1) * T - camY + 6, st.x * T - camX + T / 2, st.y * T - camY + 8);
     }
     // 御三家をえらぶとき：どんな姿か見せる（this.pickPreview = { id, ev, style }）
     if (this.pickPreview) this.drawPickPreview(ctx, frame, camX, camY);

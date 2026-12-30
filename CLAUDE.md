@@ -29,6 +29,7 @@ js/input.js           キーボード＋仮想パッド、iOS のジェスチャ
 js/sound.js           Web Audio：BGM（ループ・フェード）、効果音 playSfx、診断 diag
 js/save.js            セーブ（localStorage）＋セーブコード encode/decode
 js/ui.js              ADVENTURE NOTE、名前入力、保存表示
+js/puzzle-fx.js       パズルの操作音・コンボごとに高くなる音・コンボ数の表示（音は tools/puzzle-audio.py で合成。確認は tools/combo-test.js）
 js/scenes/title.js    タイトル → なまえ → せいべつ → プレビュー（裏技 ↑↓B↓↓ でテストメニュー）
 js/scenes/field.js    フィールド：移動、ワープ、NPC 会話（gift）、遭遇判定（草むら T／バンカー K）
 js/scenes/battle.js   Puzzle（DOM）、BattleScene、遭遇演出（Encounter / EncounterScene / ENC_PRESET）、startWildBattle

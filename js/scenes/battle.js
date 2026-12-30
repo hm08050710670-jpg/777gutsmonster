@@ -22,7 +22,10 @@ const Puzzle = (() => {
     el().hidden = false; $('pad').hidden = true; $('note').hidden = true;
     const colors = Object.values(s.colors);
     if (!inst) {
-      inst = PazugoruPuzzle.mount($('pz-board'), { colors, images: ballImgs, onResolve: r => { if (scene) scene.onPuzzle(r); } });
+      const fx = PuzzleFx($('pz-board'));   // 音とコンボ表示（js/puzzle-fx.js）
+      inst = PazugoruPuzzle.mount($('pz-board'), { colors, images: ballImgs, matchWait: CONFIG.COMBO_WAIT,
+        onGrab: fx.grab, onTick: fx.tick, onMatch: fx.match, onDrop: fx.drop,
+        onResolve: r => { fx.end(r.combo); if (scene) scene.onPuzzle(r); } });
       $('pz-actions').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || !scene) return; if (b.dataset.act === 'close') { closeMenu(); return; } closeMenu(); scene.pressAction(b.dataset.act); });
       $('pz-skills').addEventListener('click', e => { if (scene && e.target.closest('#pz-menu-btn') && scene.mode === 'command' && Game.top() === scene) openMenu(); });
     } else { inst.setColors(colors); inst.reset(); }
