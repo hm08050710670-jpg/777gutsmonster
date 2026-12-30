@@ -4,6 +4,24 @@
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const FACE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
+// 受付で回復しているあいだの「間」：会話ウィンドウのまま 回復音を鳴らし、「・」が音に合わせて 3つ ならぶ。終わるまで操作は受けない
+//   時間は壁時計で測るので、ミュートや音源なしでも同じ長さで進む
+class HealScene {
+  constructor(name, onDone) {
+    this.overlay = true; this.onDone = onDone;
+    this.win = new DialogScene({ text: '・ ・ ・', name }); this.win.chars = 0;
+  }
+  enter() { this.t0 = performance.now(); if (Sound.playSfx('heal')) Sound.duck(HealScene.SEC); }
+  elapsed() { return (performance.now() - this.t0) / 1000; }
+  update() {
+    this.win.chars = Math.min(3, 1 + Math.floor(this.elapsed() / HealScene.STEP)) * 2 - 1;
+    if (this.elapsed() >= HealScene.SEC) { Game.pop(); this.onDone(); }
+  }
+  draw(ctx, frame) { this.win.draw(ctx, frame); }
+}
+HealScene.SEC = 1.9;    // 回復にかかる時間（heal.wav と同じ長さ）
+HealScene.STEP = 0.38;  // 「・」の間隔（tools/heal-audio.py の STEP と同じ）
+
 class FieldScene {
   constructor() {
     this.overlay = false;
@@ -190,8 +208,11 @@ class FieldScene {
     if (ev.kaede) { this.talkKaede(ev); return; }
     if (ev.heal) {
       say(ev.text, () => {
-        Party.full(st);
-        say(st.party.length ? 'なかまは げんきに なった！' : 'なかまが いないみたいですね。', () => Save.auto(st), ev.name);
+        if (!st.party.length) { say('なかまが いないみたいですね。', () => Save.auto(st), ev.name); return; }
+        Game.push(new HealScene(ev.name, () => {
+          Party.full(st);
+          say('なかまは げんきに なった！', () => Save.auto(st), ev.name);
+        }));
       }, ev.name);
       return;
     }
