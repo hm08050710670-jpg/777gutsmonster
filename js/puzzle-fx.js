@@ -1,15 +1,15 @@
 // ============================================================
-// パズルの気持ちよさ：操作音・消える音・コンボボイス・コンボ数の表示（見た目と音だけ。判定・チャージ・ダメージには関わらない）
+// パズルの気持ちよさ：操作音・コンボごとに高くなる音・コンボ数の表示（見た目と音だけ。判定・チャージ・ダメージには関わらない）
 //   const fx = PuzzleFx(boardEl);  fx.grab() / fx.tick() / fx.match(group, n) / fx.drop() / fx.end(n)
-//   音は tools/puzzle-audio.py で合成（assets/sfx/pz_*.wav, assets/sfx/combo/）
+//   音は tools/puzzle-audio.py で合成（assets/sfx/pz_*.wav）
 // ============================================================
 const PuzzleFx = board => {
-  // コンボごとに上がる音階（半音）。ト長調の5音なので、野生戦・ライバル戦のBGMとぶつからない
-  const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+  // コンボごとに1段ずつ上がる音階（ト長調のドレミファソラシ＝半音の数）。野生戦・ライバル戦のBGMと同じ調なのでぶつからない
+  const SCALE = [0, 2, 4, 5, 7, 9, 11], TOP = 21;   // 3オクターブぶん。21コンボ以降は一番上の音のまま
   const WALK = [0, 2, 4, 7, 9, 7, 4, 2];   // 動かす音のゆらぎ
   const rate = semi => Math.pow(2, semi / 12);
   const sfx = (name, vol, r) => Sound.playSfx(name, { vol, rate: r, quiet: true });
-  let lastTick = 0, steps = 0, voice = null, hideT = 0;
+  let lastTick = 0, steps = 0, note = [], hideT = 0;
   let layer = null, counter = null;
 
   function ensure() {
@@ -32,9 +32,13 @@ const PuzzleFx = board => {
       layer.appendChild(d); setTimeout(() => d.remove(), 460);
     }
   }
-  function say(n) {
-    if (voice) voice.stop(.03);   // 前の声を短く切って、つぎの数を言う
-    voice = n >= 2 ? sfx('combo' + Math.min(n, 20), 1.15) : null;
+  // n コンボ目の音：1段ずつ高く、少しずつ大きく。4コンボからは3度上の音も重ねて華やかにする
+  function ring(step, vol) { return sfx('pzNote' + (Math.floor(step / 7) + 1), vol, rate(SCALE[step % 7])); }
+  function rise(n) {
+    note.forEach(x => x && x.stop(.1));   // 前の音を短く消して、上がったことがはっきり聞こえるようにする
+    const step = Math.min(n, TOP) - 1;
+    note = [ring(step, Math.min(1, .7 + n * .04))];
+    if (n >= 4 && step + 2 < TOP) note.push(ring(step + 2, .35));
   }
   return {
     grab() { steps = 0; sfx('pzGrab', .5); },
@@ -44,8 +48,7 @@ const PuzzleFx = board => {
     },
     match(g, n) {
       ensure(); clearTimeout(hideT);
-      sfx('pzMatch', .75, rate(n <= SCALE.length ? SCALE[n - 1] : 24));
-      say(n); burst(g);
+      sfx('pzPop', .5); rise(n); burst(g);
       if (n < 2) { counter.hidden = true; return; }
       counter.hidden = false; counter.dataset.lv = levelOf(n); counter.classList.remove('end', 'out');
       counter.children[0].textContent = n; counter.children[2].textContent = '';

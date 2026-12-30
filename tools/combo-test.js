@@ -1,5 +1,5 @@
 // パズルの音・コンボ表示テスト：node tools/combo-test.js [出力フォルダ] [index.html の場所]
-//   実際にタッチでボールを動かし、操作音→消える音→コンボの声→しめの音と、コンボ数の表示を見る（3サイズ＋BGM OFF＋音源なし）
+//   実際にタッチでボールを動かし、操作音→コンボごとに高くなる音→しめの音と、コンボ数の表示を見る（3サイズ＋BGM OFF＋音源なし）
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[3] || path.join(__dirname, '..')), ONLY = process.env.ONLY, OUT = process.argv[2] || '/tmp/combo-shots'; fs.mkdirSync(OUT, { recursive: true });
@@ -15,7 +15,7 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     console.log(`[${c.n}]`);
     const ctx = await browser.newContext({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(e.message));
-    if (c.nosfx) await page.route(/pz_|combo\//, r => r.abort());
+    if (c.nosfx) await page.route(/pz_/, r => r.abort());
     await page.goto(url); await page.waitForTimeout(700); await page.touchscreen.tap(c.w / 2, c.h / 4); await page.waitForTimeout(1500);
     await page.evaluate(m => {
       const s = Save.newGame('テスト', 'm'); s.party = [makeMonster('hinoshishi', 7)]; Party.full(s); if (m) s.settings.bgm = false; Game.state = s;
@@ -46,17 +46,18 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     console.log('   コンボ', r.combo, '表示', r.seen.join(','), JSON.stringify(r.end), '音', r.log.map(e => e.a.replace('pz', '') + (e.rate !== 1 ? '@' + e.rate.toFixed(2) : '')).join(' '));
     ok(r.combo >= 6 && r.last.mode === 'command', '6コンボ以上がそのまま戦闘に渡る');
     ok(r.cnt('pzGrab') === 1 && r.cnt('pzTick') === 4, 'つかむ音1回・動かす音4回');
-    ok(r.cnt('pzMatch') === r.combo, '消える音がコンボ数と同じ回数');
-    ok(r.log.filter(e => /^combo/.test(e.a)).map(e => +e.a.slice(5)).join() === Array.from({ length: r.combo - 1 }, (_, i) => i + 2).join(), '声が2から順に1回ずつ');
+    ok(r.cnt('pzPop') === r.combo, '消える音がコンボ数と同じ回数');
+    const pitch = r.log.filter(e => /^pzNote/.test(e.a) && e.vol > .5).map(e => +(12 * (+e.a.slice(6) - 1) + 12 * Math.log2(e.rate)).toFixed(1));
+    ok(pitch.length === r.combo && pitch.every((p, i) => !i || p > pitch[i - 1]), 'コンボごとに必ず高くなる（半音）：' + pitch.join(' '));
     ok(r.cnt('pzFinish2') === 1, 'しめの音（大）');
     ok(r.log.every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
     ok(r.end && r.end.n === r.combo && r.end.inside, '到達コンボ数を表示・盤面からはみ出さない');
     await page.waitForTimeout(1100); ok(!(await label()), '表示が消える');
     if (c.n === '390') {
-      r = await run('two'); ok(r.combo === 2 && r.cnt('combo2') === 1 && r.cnt('pzFinish') === 0 && r.end.n === 2, '2コンボ'); await page.waitForTimeout(1200);
-      r = await run('one'); ok(r.combo === 1 && !r.seen.length && r.cnt('pzMatch') === 1 && !r.log.some(e => /^combo/.test(e.a)), '1回だけなら数字も声も出ない');
+      r = await run('two'); ok(r.combo === 2 && r.cnt('pzNote1') === 2 && r.cnt('pzFinish') === 0 && r.end.n === 2, '2コンボ'); await page.waitForTimeout(1200);
+      r = await run('one'); ok(r.combo === 1 && !r.seen.length && r.cnt('pzPop') === 1 && r.cnt('pzNote1') === 1, '1回だけなら数字は出ない');
       ok(await cmd(), 'つぎの操作に戻る');
-      await play('zero'); await page.waitForTimeout(700); ok(await page.evaluate(() => !last && !log.some(e => e.a === 'pzMatch') && !Puzzle.busy), 'そろわないときは操作音だけ');
+      await play('zero'); await page.waitForTimeout(700); ok(await page.evaluate(() => !last && !log.some(e => e.a === 'pzPop') && !Puzzle.busy), 'そろわないときは操作音だけ');
       ok(await page.evaluate(() => { const s = Sound.diag(); return !/err/.test(s); }), '音源の読込エラーなし：' + await page.evaluate(() => Sound.diag()));
     }
     ok(!errs.length, 'エラーなし ' + errs.join(' / '));

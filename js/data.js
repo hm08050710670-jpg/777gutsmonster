@@ -50,14 +50,9 @@ const DATA = {
   // 効果音（1回だけ鳴らす。Sound.playSfx(name)）
   SFX: {
     // パズル（tools/puzzle-audio.py で合成）。鳴らす場所は js/puzzle-fx.js
-    pzGrab: 'assets/sfx/pz_grab.wav', pzTick: 'assets/sfx/pz_tick.wav', pzMatch: 'assets/sfx/pz_match.wav', pzDrop: 'assets/sfx/pz_drop.wav',
+    pzGrab: 'assets/sfx/pz_grab.wav', pzTick: 'assets/sfx/pz_tick.wav', pzPop: 'assets/sfx/pz_pop.wav', pzDrop: 'assets/sfx/pz_drop.wav',
     pzFinish: 'assets/sfx/pz_finish.wav', pzFinish2: 'assets/sfx/pz_finish2.wav',
-    // コンボボイス「2コンボ！」〜「20コンボ！」（HTS Voice "Mei", CC BY 3.0。assets/sfx/combo/LICENSE.txt）
-    combo2: 'assets/sfx/combo/02.wav',    combo3: 'assets/sfx/combo/03.wav',    combo4: 'assets/sfx/combo/04.wav',    combo5: 'assets/sfx/combo/05.wav',
-    combo6: 'assets/sfx/combo/06.wav',    combo7: 'assets/sfx/combo/07.wav',    combo8: 'assets/sfx/combo/08.wav',    combo9: 'assets/sfx/combo/09.wav',
-    combo10: 'assets/sfx/combo/10.wav',    combo11: 'assets/sfx/combo/11.wav',    combo12: 'assets/sfx/combo/12.wav',    combo13: 'assets/sfx/combo/13.wav',
-    combo14: 'assets/sfx/combo/14.wav',    combo15: 'assets/sfx/combo/15.wav',    combo16: 'assets/sfx/combo/16.wav',    combo17: 'assets/sfx/combo/17.wav',
-    combo18: 'assets/sfx/combo/18.wav',    combo19: 'assets/sfx/combo/19.wav',    combo20: 'assets/sfx/combo/20.wav',
+    pzNote1: 'assets/sfx/pz_note1.wav', pzNote2: 'assets/sfx/pz_note2.wav', pzNote3: 'assets/sfx/pz_note3.wav',   // コンボごとに上がる音階（ソから1オクターブずつ）
     heal: 'assets/sfx/heal.wav',   // 受付の回復音（1.9秒）。tools/heal-audio.py で合成
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）
     rivalEncounter: 'assets/sfx/rival_encounter.wav',   // ノブオ戦の直前ジングル（3.3秒）。tools/rival-audio.py で合成

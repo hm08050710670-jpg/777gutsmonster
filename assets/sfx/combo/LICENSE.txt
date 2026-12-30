@@ -1,5 +1,0 @@
-コンボボイス（02.wav〜20.wav）
-HTS Voice "Mei"  Copyright (c) 2009-2013 Nagoya Institute of Technology, Department of Computer Science
-Released by MMDAgent Project Team  http://www.mmdagent.jp/
-Licensed under the Creative Commons Attribution 3.0 license  https://creativecommons.org/licenses/by/3.0/
-この音声モデルで合成し、話す速さ・高さ・音圧を加工しています（tools/puzzle-audio.py）。
