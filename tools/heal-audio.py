@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """かいふくの いえ・フロントの回復音を合成する（オリジナル・外部素材なし）
   assets/sfx/heal.wav  約1.9秒。やわらかいベルが 3回 のぼって、最後に キラッと ひらく
+  assets/sfx/heal_set.wav  ガッツボールを カウンターに置く「コト」（0.14秒）
 3回の区切り（STEP 秒ごと）は js/scenes/field.js の HealScene の「・」と合わせてある（変えるときは両方）
 """
 import os, wave
@@ -26,6 +27,14 @@ bell(3 * STEP, ROOT, .3, 4)
 t = np.arange(len(out)) / SR
 out *= np.clip((LEN - t) / .25, 0, 1)
 out *= .55 / abs(out).max()
-with wave.open('assets/sfx/heal.wav', 'wb') as w:
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out * 32767).astype('<i2').tobytes())
-print(f'assets/sfx/heal.wav {LEN}s peak {abs(out).max():.2f} rms {np.sqrt((out ** 2).mean()):.3f}')
+def save(path, x):
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
+    print(f'{path} {len(x) / SR:.2f}s peak {abs(x).max():.2f} rms {np.sqrt((x ** 2).mean()):.3f}')
+save('assets/sfx/heal.wav', out)
+
+t = np.arange(int(SR * .14)) / SR
+x = np.sin(2 * np.pi * (330 * t + 2.2 * (1 - np.exp(-60 * t)))) * np.exp(-t * 45) + .45 * np.sin(2 * np.pi * 910 * t) * np.exp(-t * 90)
+x += .12 * np.random.default_rng(3).uniform(-1, 1, len(t)) * np.exp(-t * 400)
+x *= np.clip(t / .001, 0, 1) * np.clip((.14 - t) / .02, 0, 1)
+save('assets/sfx/heal_set.wav', x * .42 / abs(x).max())

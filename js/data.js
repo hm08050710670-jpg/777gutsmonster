@@ -49,6 +49,7 @@ const DATA = {
   // ---- BGM（assets/bgm/README_BGM.txt 参照）----
   // 効果音（1回だけ鳴らす。Sound.playSfx(name)）
   SFX: {
+    healSet: 'assets/sfx/heal_set.wav',   // ガッツボールをカウンターに置く「コト」。tools/heal-audio.py で合成
     heal: 'assets/sfx/heal.wav',   // 受付の回復音（1.9秒）。tools/heal-audio.py で合成
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）
     rivalEncounter: 'assets/sfx/rival_encounter.wav',   // ノブオ戦の直前ジングル（3.3秒）。tools/rival-audio.py で合成
