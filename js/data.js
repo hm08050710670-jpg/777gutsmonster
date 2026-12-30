@@ -120,7 +120,7 @@ const DATA = {
       ],
     },
     town: {
-      name: 'ガッツタウン', bgm: 'town',
+      name: 'ガッツタウン', bgm: 'town', npcTurn: true,   // npcTurn: 立っている人が ときどき向きを変える
       // 36×22。研究所は左上、GOLF GUTS は右上、北出口（ガーデンロード）は中央の縦道の上端
       rows: [
         'WWWWWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWW',
@@ -387,7 +387,7 @@ const DATA = {
       ],
     },
     town2: {
-      name: 'ガーデンプレース', bgm: 'town', flagOnEnter: 'town2',
+      name: 'ガーデンプレース', bgm: 'town', npcTurn: true, flagOnEnter: 'town2',
       // 北（中央の縦道の上）が庭園の入口
       rows: [
         'WWWWWWWWWPWWWWWWWWWW',
