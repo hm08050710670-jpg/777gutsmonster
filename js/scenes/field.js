@@ -89,7 +89,7 @@ class FieldScene {
     if (this.ballFx) { const f = this.ballFx; f.t++; if (f.t >= 44) { this.ballFx = null; f.done(); } return; }   // ボールを取る演出中は操作不可
     if (this.emote) { if (--this.emote.t <= 0) { const f = this.emote.onDone; this.emote = null; f && f(); } return; }   // 「！」が出ている間は操作不可
     if (this.updateActor()) return;   // カットシーン中は操作不可
-    if (this.map.npcTurn) this.turnNpcs();
+    if (!this.map.indoor) this.turnNpcs();
     if (this.moving > 0) {
       this.moving--;
       if (this.moving === 0) this.onArrive();
@@ -114,7 +114,7 @@ class FieldScene {
     }
   }
 
-  // 街の人：ときどき向きを変える（1.5〜4秒ごと、人ごとにばらばら。正面を少し多めに）。会話中は update が止まるので主人公を向いたまま
+  // 屋外（町・道・森・コース）に立っている人：ときどき向きを変える（1.5〜4秒ごと、人ごとにばらばら。正面を少し多めに）。会話中は update が止まるので主人公を向いたまま
   turnNpcs() {
     const wait = () => 90 + Math.floor(Math.random() * 150);
     for (const ev of this.events()) {
