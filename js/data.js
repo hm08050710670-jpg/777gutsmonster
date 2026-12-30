@@ -53,6 +53,7 @@ const DATA = {
     pzGrab: 'assets/sfx/pz_grab.wav', pzTick: 'assets/sfx/pz_tick.wav', pzPop: 'assets/sfx/pz_pop.wav', pzDrop: 'assets/sfx/pz_drop.wav',
     pzFinish: 'assets/sfx/pz_finish.wav', pzFinish2: 'assets/sfx/pz_finish2.wav',
     pzNote1: 'assets/sfx/pz_note1.wav', pzNote2: 'assets/sfx/pz_note2.wav', pzNote3: 'assets/sfx/pz_note3.wav',   // コンボごとに上がる音階（ソから1オクターブずつ）
+    healSet: 'assets/sfx/heal_set.wav',   // ガッツボールをカウンターに置く「コト」。tools/heal-audio.py で合成
     heal: 'assets/sfx/heal.wav',   // 受付の回復音（1.9秒）。tools/heal-audio.py で合成
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）
     rivalEncounter: 'assets/sfx/rival_encounter.wav',   // ノブオ戦の直前ジングル（3.3秒）。tools/rival-audio.py で合成

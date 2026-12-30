@@ -28,15 +28,22 @@ def mix(d, *parts):
         i = int(at * SR); x = x[:len(out) - i]; out[i:i + len(x)] += g * x
     return edge(out)
 
+def coin(m):              # コインの「チャリーン」（2026-12-30 採用。m＝もとの高さ）
+    def sq(m, d, dec):
+        t = T(d); f = hz(m)
+        return sum(np.sin(2 * np.pi * f * k * t) / k * np.exp(-t * dec * (1 + .12 * k)) for k in range(1, 40, 2) if f * k < 9000)
+    return mix(.62, (0, .75, sq(m + 7, .07, 3)), (.065, 1, sq(m + 12, .5, 7)), (.065, .5, bell(m + 24, .5, 9)))
+
 def sfx():
     D = 'assets/sfx/'
     # つかむ：小さな「ポッ」 / 動かす：玉が当たる「コッ」 / 消える：弾ける音（コンボの音階と重ねて鳴らす）
     save(D + 'pz_grab.wav', mix(.10, (0, 1, sweep(420, 880, 45, .1, 38))), SR, .5)
     save(D + 'pz_tick.wav', mix(.07, (0, 1, sweep(2100, 1250, 160, .07, 75)), (0, .5, sweep(700, 420, 90, .07, 60)), (0, .18, hiss(.02, 260))), SR, .5)
     save(D + 'pz_pop.wav', mix(.16, (0, 1, sweep(1500, 190, 60, .12, 26)), (0, .4, hiss(.12, 45))), SR, .6)
-    # コンボの音階：ソ（G4・G5・G6）の3つ。間の音は再生速度で作る（1つの音を大きく速めると短く詰まるので、1オクターブごとに分ける）
+    # コンボの音階（コイン）：ソ（G4・G5・G6）の3つ。間の音は再生速度で作る（1つの音を大きく速めると短く詰まるので、1オクターブごとに分ける）
     for i, m in enumerate((67, 79, 91)):
-        save(D + f'pz_note{i + 1}.wav', mix(.7, (0, 1, bell(m, .7, 6)), (0, .3, bell(m + 12, .6, 9)), (0, .22 if i < 2 else .1, bell(m + 24, .4, 14))), SR, .8)
+        x = coin(m); r = np.sqrt((x[:int(.25 * SR)] ** 2).mean())
+        save(D + f'pz_note{i + 1}.wav', x, SR, min(.9, abs(x).max() / r * .17))   # 3つの聞こえる大きさをそろえる
     # 落ちてくる：軽い着地音
     save(D + 'pz_drop.wav', mix(.16, (0, 1, sweep(260, 95, 40, .16, 24)), (0, .16, hiss(.03, 150)), (.035, .45, sweep(330, 130, 45, .1, 34))), SR, .6)
     # しめ：3コンボ以上で鳴る駆け上がり（sm）と、6コンボ以上の大きいほう（lg）
