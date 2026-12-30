@@ -22,7 +22,7 @@ const Puzzle = (() => {
     el().hidden = false; $('pad').hidden = true; $('note').hidden = true;
     const colors = Object.values(s.colors);
     if (!inst) {
-      const fx = PuzzleFx($('pz-board'));   // 音とコンボ表示（js/puzzle-fx.js）
+      const fx = PuzzleFx($('pz-board')); Puzzle.fx = fx;   // 音とコンボ表示（js/puzzle-fx.js）
       inst = PazugoruPuzzle.mount($('pz-board'), { colors, images: ballImgs, matchWait: CONFIG.COMBO_WAIT,
         onGrab: fx.grab, onTick: fx.tick, onMatch: fx.match, onDrop: fx.drop,
         onResolve: r => { fx.end(r.combo); if (scene) scene.onPuzzle(r); } });

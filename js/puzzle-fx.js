@@ -9,20 +9,70 @@ const PuzzleFx = board => {
   const WALK = [0, 2, 4, 7, 9, 7, 4, 2];   // 動かす音のゆらぎ
   const rate = semi => Math.pow(2, semi / 12);
   const sfx = (name, vol, r) => Sound.playSfx(name, { vol, rate: r, quiet: true });
-  let lastTick = 0, steps = 0, note = [], hideT = 0;
-  let layer = null, counter = null;
+  let lastTick = 0, steps = 0, note = [];
+  let layer = null, cv = null, labels = [], ended = 0, raf = 0;
+  if (document.fonts) document.fonts.load('40px PzCombo', 'Combo 8').catch(() => {});
 
   function ensure() {
     if (!layer) {
       layer = document.createElement('div'); layer.className = 'pz-fx';
-      counter = document.createElement('div'); counter.className = 'pz-combo'; counter.hidden = true;
-      counter.innerHTML = '<b></b><i>COMBO</i><em></em>';
+      cv = document.createElement('canvas'); cv.className = 'pz-combo';
     }
-    if (layer.parentNode !== board) { layer.textContent = ''; layer.appendChild(counter); counter.hidden = true; board.appendChild(layer); }   // 盤面を作り直すと消えるので付け直す
+    if (layer.parentNode !== board) { layer.textContent = ''; layer.appendChild(cv); labels = []; ended = 0; board.appendChild(layer); }   // 盤面を作り直すと消えるので付け直す
   }
   // 同じアニメーションを最初からやり直す
   function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-  const levelOf = n => (n >= 8 ? 4 : n >= 6 ? 3 : n >= 4 ? 2 : 1);
+
+  // ---- コンボ数の文字：消えた場所に大きく出て、つぎのコンボが来ると小さくなってその場に残る ----
+  //   端末によって文字の縁取りの出方が変わらないよう、CSS ではなく canvas に描く
+  const BIG = .17, SMALL = .062, SHOW = 1000, OUT = 220;   // 文字の大きさ（盤面の幅に対する比）、最後に見せる時間・消える時間（ms）
+  const colorOf = n => (n >= 8 ? '#ff3a28' : n >= 6 ? '#ff9a1f' : n >= 4 ? '#ffe02e' : '#ffffff');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const font = z => `${z}px PzCombo, Arial Narrow, Arial, sans-serif`;
+  // 1文字ずつ少し間をあけて並べる（縁取りで字がくっつかないように）。戻り値 w = 全体の幅
+  function layout(g, n, z) {
+    const out = []; let x = 0;
+    for (const [t, s] of [['Combo', z], [String(n), z * 1.3]]) { g.font = font(s); for (const c of t) { out.push([c, x, s]); x += g.measureText(c).width + z * .045; } x += z * .16; }
+    return { out, w: x - z * .205 };
+  }
+  function word(g, n, x, y, z, alpha) {   // (x, y) を中心に「Combo 8」
+    const { out, w } = layout(g, n, z), base = y + z * .52;
+    g.globalAlpha = alpha; g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.strokeStyle = '#0a0f0a'; g.lineWidth = z * .26; for (const [c, px, s] of out) { g.font = font(s); g.strokeText(c, x - w / 2 + px, base); }
+    g.fillStyle = colorOf(n); for (const [c, px, s] of out) { g.font = font(s); g.fillText(c, x - w / 2 + px, base); }
+  }
+  function draw() {
+    raf = 0; const W = board.clientWidth, H = board.clientHeight, d = Math.min(3, window.devicePixelRatio || 1), t = performance.now(), g = cv.getContext('2d');
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    const e = ended ? t - ended : -1;
+    if (!labels.length || e > SHOW + OUT) { labels = []; ended = 0; g.globalAlpha = 1; return; }
+    cv.style.opacity = e > SHOW ? 1 - (e - SHOW) / OUT : 1;   // 最後は全体をすっと消す
+    const top = labels[labels.length - 1];
+    for (const l of labels) {
+      let z, x, y, a = 1;
+      const fit = (z, x, y) => { const w = layout(g, l.n, z).w / 2 + z * .15, h = z * .8; return [clamp(x, w, W - w), clamp(y, h, H - h)]; };   // 盤面からはみ出さない
+      if (l !== top) {   // 前のコンボ：小さくなって残る
+        const p = clamp((t - l.shrunk) / 110, 0, 1); z = W * (BIG + (SMALL - BIG) * p); [x, y] = fit(z, l.x * W, l.y * H);
+        if (e >= 0) a = 1 - clamp(e / 160, 0, 1);
+      } else {
+        const p = clamp((t - l.born) / 130, 0, 1), q = e < 0 ? 0 : clamp(e / 180, 0, 1), k = 1 - (1 - q) ** 3;
+        z = W * BIG * (1 + .4 * (1 - p) ** 2) * (1 + .22 * k); [x, y] = fit(z, l.x * W, l.y * H);
+        x += (W / 2 - x) * k; y += (H / 2 - y) * k;   // 最後は真ん中へ
+      }
+      if (a > 0) word(g, l.n, x, y, z, a);
+    }
+    g.globalAlpha = 1; raf = requestAnimationFrame(draw);
+  }
+  function show(g, n) {
+    const t = performance.now(); if (ended) { labels = []; ended = 0; }
+    let x = 0, y = 0; for (const [r, c] of g.cells) { x += (c + .5) / 6; y += (r + .5) / 5; } x /= g.cells.length; y /= g.cells.length;
+    // 小さく残っている文字と重なるときは、下（いっぱいなら上）へずらす
+    for (let i = 0, dir = 1; i < 12 && labels.some(l => Math.abs(l.x - x) < .2 && Math.abs(l.y - y) < .095); i++) { y += .1 * dir; if (y > .93) { dir = -1; y = .93 - .1; } }
+    if (labels.length) labels[labels.length - 1].shrunk = t;
+    labels.push({ n, x, y: Math.max(.07, y), born: t, shrunk: 0 });
+    if (!raf) raf = requestAnimationFrame(draw);
+  }
 
   function burst(g) {
     const cell = board.clientWidth / 6, col = (CONFIG.SKILL_RING_COLORS || {})[g.color] || '#fff';
@@ -47,12 +97,9 @@ const PuzzleFx = board => {
       sfx('pzTick', .55, rate(WALK[steps++ % WALK.length] / 2));
     },
     match(g, n) {
-      ensure(); clearTimeout(hideT);
-      sfx('pzPop', .5); rise(n); burst(g);
-      if (n < 2) { counter.hidden = true; return; }
-      counter.hidden = false; counter.dataset.lv = levelOf(n); counter.classList.remove('end', 'out');
-      counter.children[0].textContent = n; counter.children[2].textContent = '';
-      replay(counter, 'hit');
+      ensure(); sfx('pzPop', .5); rise(n); burst(g);
+      if (n < 2) { labels = []; ended = 0; return; }
+      show(g, n);
       if (n >= 4) replay(board, 'pz-shake');
     },
     drop() { sfx('pzDrop', .45); },
@@ -61,9 +108,8 @@ const PuzzleFx = board => {
       if (n < 2) return;
       ensure();
       if (n >= 3) sfx(n >= 6 ? 'pzFinish2' : 'pzFinish', .6);
-      counter.children[2].textContent = n >= 8 ? 'EXCELLENT!!' : n >= 6 ? 'GREAT!!' : n >= 4 ? 'NICE!' : '';
-      counter.classList.remove('hit'); replay(counter, 'end');
-      hideT = setTimeout(() => { counter.classList.add('out'); hideT = setTimeout(() => { counter.hidden = true; }, 220); }, 1000);
+      ended = performance.now(); if (!raf) raf = requestAnimationFrame(draw);
     },
+    get state() { return { n: labels.length ? labels[labels.length - 1].n : 0, small: Math.max(0, labels.length - 1), ended: !!ended }; },   // 確認用
   };
 };
