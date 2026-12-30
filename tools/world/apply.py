@@ -6,7 +6,8 @@
 import sys, os, json
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from PIL import Image
-import parts, taste, nature
+import parts, taste, nature, lab
+LAB='cream'   # 研究所だけは最初の絵に近い形（lab.py）
 def load(p):
     im=Image.open(p+'.png').convert('RGBA'); m=json.load(open(p+'.json'))
     return {k:im.crop((v[0],v[1],v[0]+v[2],v[1]+v[3])) for k,v in m.items()},{k:v[4] for k,v in m.items() if len(v)>4}
@@ -42,6 +43,7 @@ def main(T='E'):
     old,_=load('assets/src/tiles_before_brick'); tiles,sc=load('assets/tiles')
     tiles.update(taste.build(T,'.')); tiles.update(nature.build(T))
     if T=='E':
+        tiles['lab']=lab.build(parts.Kit('A','.').gn, LAB)
         for k,im in old.items():
             t=tune(k,im)
             if t: tiles[k]=t
