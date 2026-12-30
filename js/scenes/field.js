@@ -531,8 +531,8 @@ class FieldScene {
     const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
     // k = その点を含む最小の「k px 外側に広げた楕円」。0=グリーン本体, 1..collar=カラー, collar+1=輪郭
     const kOf = (x, y) => { let best = 99; for (const [cx, cy, rx, ry] of ells) for (let k = -1; k <= st.collar + 1 && k < best; k++) { if (((x - cx) / (rx + k)) ** 2 + ((y - cy) / (ry + k)) ** 2 <= 1) { best = k; break; } } return best; };
-    const L = [182, 240, 124], D = [166, 232, 110], DIT = [174, 236, 117];
-    const OUT = [98, 162, 66], CL = [122, 194, 82], CD = [108, 178, 72], HL = [206, 248, 150];
+    const L = [160, 208, 112], D = [146, 197, 100], DIT = [153, 202, 106];
+    const OUT = [72, 118, 54], CL = [100, 154, 70], CD = [88, 140, 62], HL = [188, 226, 142];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const gx = bx0 + x, gy = by0 + y, k = kOf(gx + 0.5, gy + 0.5);
       if (k > st.collar + 1) continue;
@@ -622,7 +622,7 @@ class FieldScene {
       case 'K': grass(); this.drawBlob(ctx, 'bk', c => c === 'K', tx, ty, px, py); return true;
       case 'Y': if (this.map.golf && Tiles.has('fairway0')) { this.drawFairway(ctx, tx, ty, px, py); return true; } ctx.drawImage(Tiles.get(`green${tx % 2}`), px, py, T, T); this.drawProp(ctx, 'flag', px, py); return true;
       case 'y': this.drawFairway(ctx, tx, ty, px, py); this.drawProp(ctx, 'tee', px, py); return true;
-      case 'P': if (this.map.golf && Tiles.has('fairway0')) { this.drawFairway(ctx, tx, ty, px, py); ctx.drawImage(Tiles.auto('cart', mask(), tx, ty), px, py); return true; } ctx.drawImage(Tiles.auto('path', mask(), tx, ty), px, py); return true;
+      case 'P': if (this.map.golf && Tiles.has('fairway0')) { this.drawFairway(ctx, tx, ty, px, py); ctx.drawImage(Tiles.auto('cart', mask(), tx, ty), px, py); return true; } ctx.drawImage(Tiles.auto(this.map.trail ? 'trail' : 'path', mask(), tx, ty), px, py); return true;
       case '~': if (this.map.golf && Tiles.has('pd_c0')) { grass(); this.drawBlob(ctx, 'pd', c => c === '~' || c === 'B', tx, ty, px, py); return true; } ctx.drawImage(Tiles.auto('water', mask(), tx, ty), px, py); return true;
       case 'W': grass(); trees.push([px, py]); return true;
       case 'T': if (this.map.golf && Tiles.has('rough0')) { const fx = this.stepFx; if (fx && fx.x === tx && fx.y === ty && fx.t > 0) ctx.drawImage(Tiles.get(fx.side ? 'rough_stepR' : 'rough_stepL'), px, py, T, T); else ctx.drawImage(Tiles.variant('rough', 4, tx, ty), px, py, T, T); return true; }

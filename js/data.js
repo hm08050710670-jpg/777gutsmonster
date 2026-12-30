@@ -96,7 +96,7 @@ const DATA = {
   },
   WALKABLE: new Set(['G', 'T', 'F', 'P', 'B', 'D', 'I', 'Q', '.', 'm', 'v', 'c', 'g', 'n', 'K', 'y']),   // 一枚絵マップの '#' は進めない
   // 置き物（タイル画像の名前）：w,h はマス数、door は左上からのドアの位置（そこだけ通れる）
-  OBJECTS: { in_machine: { w: 2, h: 2, door: [-1, -1] }, in_table: { w: 3, h: 2, door: [-1, -1] }, house: { w: 5, h: 3, door: [2, 2] }, house2: { w: 5, h: 3, door: [2, 2] }, heal: { w: 5, h: 3, door: [2, 2] }, shop: { w: 5, h: 3, door: [2, 2] }, lab: { w: 11, h: 7, door: [5, 6] }, golfguts: { w: 11, h: 7, door: [5, 6] } },
+  OBJECTS: { in_machine: { w: 2, h: 2, door: [-1, -1] }, in_table: { w: 3, h: 2, door: [-1, -1] }, house: { w: 5, h: 3, door: [2, 2] }, house2: { w: 5, h: 3, door: [2, 2] }, heal: { w: 5, h: 3, door: [2, 2] }, shop: { w: 5, h: 3, door: [2, 2] }, lab: { w: 11, h: 7, door: [5, 6] }, golfguts: { w: 11, h: 7, door: [5, 6] }, clubhouse: { w: 13, h: 7, door: [6, 6] } },
   VOID_ART: 'wallin',
 
   MAPS: {
@@ -304,7 +304,7 @@ const DATA = {
       ],
     },
     road: {
-      name: 'ガーデンロード', bgm: 'town', battleBg: 'rough',   // ※専用曲は未提供のため町の曲を仮使用
+      name: 'ガーデンロード', bgm: 'town', trail: true, battleBg: 'rough',   // ※専用曲は未提供のため町の曲を仮使用
       rows: [
         'WWWWWWWPWWWWWW',
         'WGGGGGSPGGGGGW',
@@ -342,7 +342,7 @@ const DATA = {
       ],
     },
     forest: {
-      name: 'グリーンの森', bgm: 'town', battleBg: 'rough', flagOnEnter: 'forestIn',
+      name: 'グリーンの森', bgm: 'town', trail: true, battleBg: 'rough', flagOnEnter: 'forestIn',
       rows: [
         'WWWWWWWWPWWWWWWW',
         'WWWGGGGGPGGWWWWW',
@@ -435,15 +435,15 @@ const DATA = {
     // cc：正門前の広場。上の建物がクラブハウス（ジム）、右上の門がコース（サファリ）入口。カエデは観測機を渡すまでここ
     cc: {
       name: 'ガーデンCC 正門', bgm: 'town', flagOnEnter: 'ccIn',
-      // 巨大なクラブハウス（14×6マス）。コースへは クラブハウスの 奥の扉から
+      // 巨大なクラブハウス（置き物 clubhouse 13×7マス。上の1マスは旗）。コースへは クラブハウスの 奥の扉から
       rows: [
         'WWWWWWWWWWWWWWWWWWWW',
-        'WGG^^^^^^^^^^^^^^GGW',
-        'WGGRRRRRRRRRRRRRRGGW',
-        'WGGRRRRRRRRRRRRRRGGW',
-        'WGGN#N#N#N#N#N#N#GGW',
-        'WGG#N#N#N#N#N#N#NGGW',
-        'WGG##N###D###N###GGW',
+        'WGGGGGGGGGGGGGGGGGGW',
+        'WGGGGGGGGGGGGGGGGGGW',
+        'WGGGGGGGGGGGGGGGGGGW',
+        'WGGGGGGGGGGGGGGGGGGW',
+        'WGGGGGGGGGGGGGGGGGGW',
+        'WGGGGGGGGGGGGGGGGGGW',
         'WGGGGGGGGPGGGGGGGGGW',
         'WGFGGGGGGPGGGGGGGFGW',
         'WGGGGPPPPPPPPPPPGGGW',
@@ -452,6 +452,7 @@ const DATA = {
         'WGGGGGGGGPGGGGGGGGGW',
         'WWWWWWWWWPWWWWWWWWWW',
       ],
+      objects: [{ sprite: 'clubhouse', x: 3, y: 0 }],
       events: [
         { x: 9, y: 13, kind: 'warp', to: { map: 'town2', x: 9, y: 1, dir: 'down' } },
         { x: 9, y: 6, kind: 'warp', to: { map: 'clubhouse', x: 8, y: 15, dir: 'up' } },

@@ -48,6 +48,7 @@ docs/                 仕様メモ（第1章、ガッツボール、NPC ドッ�
 - 音：`DATA.BGM`（mp3、ループ）と `DATA.SFX`（wav、1回）。最初のタップでアンロックし全部先読み。音量は `Sound` の master 0.7 と `CONFIG.SFX_VOLUME`。
 - セーブ：`localStorage`（`CONFIG.SAVE_KEY`）。**形式を変えない**（変えるなら `Save.load` に移行処理）。せっていの「セーブコード」で持ち出し／復帰できる。
 - 単一 HTML：`tools/build-single.py` が画像・フォント・BGM・SFX を data URI で埋め込む（`assets/sfx` 以下は自動で対象）。
+- 屋外の世界観（英国レンガ、2026-12-30 採用）：建物・木・芝・道・小物は `tools/world/apply.py` が描いて `assets/tiles.png` に入れる。もとの絵は `assets/src/tiles_before_brick.png`。道は町が石だたみ（`path`）、`trail: true` のマップは土の道。
 - NPC ドット：`tools/npc-px.py`（EXACT 指定・足の長さ補正）。部屋の一枚絵は `assets/maps/`、起動時に先読み。
 
 ## 作業の流れ（納品）
