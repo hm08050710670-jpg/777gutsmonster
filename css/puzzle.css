@@ -50,6 +50,28 @@
 .pz-ball[style*="background-image"]::before,.pz-ball[style*="background-image"]::after{display:none}
 .pz-ball.held[style*="background-image"]{box-shadow:none;filter:drop-shadow(0 8px 5px rgba(0,0,0,.45))}
 
+/* ---- 消えたときの光・コンボ表示（js/puzzle-fx.js） ---- */
+.pz-fx{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.pz-burst{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0 14%,color-mix(in srgb,var(--c) 80%,transparent) 34%,transparent 66%);box-shadow:0 0 0 2px var(--c);animation:pz-burst .42s ease-out forwards}
+@keyframes pz-burst{0%{transform:scale(.3);opacity:1}45%{opacity:.95}100%{transform:scale(1.55);opacity:0}}
+.pz-combo{position:absolute;left:0;right:0;top:50%;height:0;display:flex;align-items:center;justify-content:center;column-gap:.12em;--k:#fff3b0;color:var(--k);font-size:min(17vw,76px);line-height:1;
+  font-family:Arial,Helvetica,sans-serif;font-weight:900;font-style:italic;white-space:nowrap}
+.pz-combo[hidden]{display:none}
+.pz-combo b,.pz-combo i,.pz-combo em{-webkit-text-stroke:.14em #14261a;paint-order:stroke fill;text-shadow:0 .06em .12em rgba(0,0,0,.6)}
+.pz-combo b{font-size:1.5em}
+.pz-combo i{font-size:.56em;align-self:center;transform:translateY(.45em)}
+.pz-combo em{position:absolute;left:0;right:0;top:1.2em;text-align:center;font-size:.6em}
+.pz-combo em:empty{display:none}
+.pz-combo[data-lv="2"]{--k:#ffd21f} .pz-combo[data-lv="3"]{--k:#ff8a2a} .pz-combo[data-lv="4"]{--k:#ff5a8c}
+.pz-combo.hit{animation:pz-hit .24s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pz-hit{0%{transform:scale(1.9);opacity:.2}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+.pz-combo.end{animation:pz-end .34s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pz-end{0%{transform:scale(1)}50%{transform:scale(1.32)}100%{transform:scale(1.14)}}
+.pz-combo.out{opacity:0;transition:opacity .2s}
+.pz-board.pz-shake{animation:pz-shake .18s linear}
+@keyframes pz-shake{0%,100%{transform:none}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-1px)}}
+@media (prefers-reduced-motion:reduce){.pz-board.pz-shake{animation:none}}
+
 /* ---- 戦闘中のパズル領域（仮想パッドの場所に出す） ---- */
 #puzzle[hidden]{display:none}
 #puzzle{position:relative;flex:1 1 auto;width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:2px 3px 4px;box-sizing:border-box;min-height:140px}

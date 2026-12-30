@@ -70,17 +70,23 @@ const Sound = (() => {
       .catch(e => { console.warn('SFX 読込失敗', name, e); sfxErr[name] = String(e && (e.message || e.name || e)).slice(0, 24); delete sfxLoading[name]; });
     return sfxLoading[name];
   }
-  function playSfx(name) {
+  //   opt（省略可）：{ vol: 音量の倍率, rate: 再生速度＝音程, quiet: true なら診断表示を書き換えない }
+  function playSfx(name, opt) {
+    const o = opt || {}, prev = lastSfx, r = playSfxRaw(name, o);
+    if (o.quiet) lastSfx = prev;
+    return r;
+  }
+  function playSfxRaw(name, o) {
     if (!readEnabled()) { lastSfx = 'off'; return null; }
     if (!unlocked || !ctx) { lastSfx = 'locked'; return null; }
     const buf = sfxBuf[name]; if (!buf) { loadSfx(name); lastSfx = sfxErr[name] ? 'err:' + sfxErr[name] : 'loading'; return null; }   // 間に合わなければ今回は鳴らさない（次回から鳴る）
     if (ctx.state !== 'running') ctx.resume();
     lastSfx = `ok ${ctx.state}`;
-    const g = ctx.createGain(); g.gain.value = CONFIG.SFX_VOLUME || 1; g.connect(gain);
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = false; src.connect(g);
+    const g = ctx.createGain(); g.gain.value = (CONFIG.SFX_VOLUME || 1) * (o.vol || 1); g.connect(gain);
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = false; src.playbackRate.value = o.rate || 1; src.connect(g);
     const start = ctx.currentTime; src.start(start);
-    src.onended = () => { lastSfx += ` end${(ctx.currentTime - start).toFixed(1)}s`; };   // 診断：実際に鳴り終わった（または止められた）時刻
-    return { start, duration: buf.duration, stop: () => { try { src.stop(); } catch (e) {} } };
+    if (!o.quiet) src.onended = () => { lastSfx += ` end${(ctx.currentTime - start).toFixed(1)}s`; };   // 診断：実際に鳴り終わった（または止められた）時刻
+    return { start, duration: buf.duration / (o.rate || 1), stop: fade => { try { if (fade) { const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade); } else src.stop(); } catch (e) {} } };
   }
   const now = () => (ctx ? ctx.currentTime : 0);
   // 診断（設定画面に小さく出す）：音声の状態 / 効果音の読込数 / 最後の効果音の結果

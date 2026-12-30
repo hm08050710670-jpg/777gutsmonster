@@ -42,7 +42,8 @@ if os.path.exists(path):
     bgm_b64[path] = 'data:audio/wav;base64,' + base64.b64encode(open(path, 'rb').read()).decode()
 # 効果音（wav）も data: URI に
 if os.path.isdir('assets/sfx'):
-    for f in sorted(os.listdir('assets/sfx')):
+    for f in sorted(os.path.relpath(os.path.join(dp, x), 'assets/sfx') for dp, _, fs in os.walk('assets/sfx') for x in fs):
+        if not f.endswith(('.wav', '.mp3')): continue
         path = f'assets/sfx/{f}'
         mime = 'audio/wav' if f.endswith('.wav') else 'audio/mpeg'
         bgm_b64[path] = f'data:{mime};base64,' + base64.b64encode(open(path, 'rb').read()).decode()

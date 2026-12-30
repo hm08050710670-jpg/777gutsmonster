@@ -5,8 +5,10 @@
        images: { red:'img/ball-red.webp', blue:'img/ball-blue.webp', green:'img/ball-green.webp',
                  yellow:'img/ball-yellow.webp', purple:'img/ball-purple.webp', pink:'img/ball-pink.webp' },
        cols: 6, rows: 5,
+       onGrab()            {},   // ボールをつかんだとき
        onTick()            {},   // ボールを1マス動かすたび（操作音用）
        onMatch(group, n)   {},   // 1グループ消えるたび（group={color,cells}, n=コンボ番号）
+       onDrop()            {},   // 消えたあと、上のボールが落ちてきたとき
        onResolve(result)   {},   // 連鎖がすべて終わったとき（result={combo, counts:{red:3,...}, total}）
      });
      puzzle.lock() / puzzle.unlock()  … 操作の禁止/許可（敵のターン中など）
@@ -23,6 +25,8 @@ function mount(boardEl, opts){
   const COLS=opts.cols||6, ROWS=opts.rows||5;
   let COLORS=opts.colors||DEFAULT_COLORS;
   const IMG=opts.images||{};
+  const onGrab=opts.onGrab||(()=>{}), onDrop=opts.onDrop||(()=>{});
+  const MATCH_WAIT=opts.matchWait||150;   // つぎのコンボまでの間（ms）
   const onTick=opts.onTick||(()=>{}), onMatch=opts.onMatch||(()=>{}), onResolve=opts.onResolve||(()=>{});
   const BALL_RATIO=opts.ballRatio||0.99;   // マスに対するボールの大きさ
 
@@ -61,7 +65,7 @@ function mount(boardEl, opts){
     const p=rel(e); const c=Math.floor(p.x/cell), r=Math.floor(p.y/cell);
     if(r<0||r>=ROWS||c<0||c>=COLS) return;
     grab={r,c,b:grid[r][c],id:e.pointerId}; moved=false;
-    grab.b.el.classList.add('held'); moveHeld(p);
+    grab.b.el.classList.add('held'); moveHeld(p); onGrab();
     try{ boardEl.setPointerCapture(e.pointerId); }catch(err){}
     e.preventDefault();
   });
@@ -106,7 +110,7 @@ function mount(boardEl, opts){
         combo++; counts[g.color]=(counts[g.color]||0)+g.cells.length; total+=g.cells.length; groupsOut.push({color:g.color,n:g.cells.length});
         onMatch(g,combo);
         g.cells.forEach(([r,c])=>grid[r][c].el.classList.add('pop'));
-        await wait(150);
+        await wait(MATCH_WAIT);
       }
       await wait(180);
       groups.forEach(g=>g.cells.forEach(([r,c])=>{ grid[r][c].el.remove(); grid[r][c]=null; }));
@@ -116,6 +120,7 @@ function mount(boardEl, opts){
         let above=1;
         for(let r=w;r>=0;r--){ const b=makeBall(randColor()); grid[r][c]=b; setPos(b,-above,c,false); above++; requestAnimationFrame(()=>requestAnimationFrame(()=>setPos(b,r,c))); }
       }
+      setTimeout(onDrop,90);
       await wait(260);
     }
     busy=false;
