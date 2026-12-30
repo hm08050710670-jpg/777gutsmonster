@@ -124,7 +124,8 @@ const Game = (() => {
   const noteEl = document.getElementById('note');
   function syncNote() {
     const s = top(), under = scenes[scenes.length - 2];
-    const show = (typeof FieldScene !== 'undefined') && (s instanceof FieldScene || (s instanceof DialogScene && under instanceof FieldScene));
+    const show = (typeof FieldScene !== 'undefined') && (s instanceof FieldScene || (s instanceof DialogScene && under instanceof FieldScene))
+      && !(s instanceof FieldScene ? s : under).hideNote;   // hideNote：主人公が帯に隠れる場面（ノブオの登場）で一時的に隠す
     if (noteEl.hidden === show) noteEl.hidden = !show;
   }
 

@@ -31,6 +31,7 @@ class FieldScene {
     this.actor = null;      // カットシーン中に歩かせる人物 { x, y, sprite, path:[dir...], onDone }
     this.actorMove = 0;
     this.actorDir = 'up';
+    this.hideNote = false;  // true の間は ADVENTURE NOTE を出さない（game.js syncNote）
     this.emote = null;      // 主人公の横の「！」 { t: 残りフレーム, onDone }
   }
 
@@ -148,6 +149,7 @@ class FieldScene {
   onArrive() {
     const st = Game.state;
     st.steps++;
+    if (st.y > 1) this.hideNote = false;
     if (this.tileAt(st.x, st.y) === 'T') this.stepFx = { x: st.x, y: st.y, t: 10, side: st.steps % 2 };   // ラフを踏んだ：芝がパサッと倒れる
     if (st.grace > 0) st.grace--;
     const ev = this.eventAt(st.x, st.y);
@@ -177,6 +179,7 @@ class FieldScene {
 
   warp(to) {
     const st = Game.state;
+    this.hideNote = false;
     st.map = to.map; st.x = to.x; st.y = to.y; st.dir = to.dir || st.dir;
     this.moving = 0;
     Save.auto(st);
@@ -401,6 +404,7 @@ class FieldScene {
     const st = Game.state;
     st.dir = 'down';
     const actor = { x: st.x, y: st.y + 7, img: 'nobuo', sprite: 'npc_rival', walk: true };
+    this.hideNote = true;   // 町の北端ではカメラが止まり、主人公が帯の下に入って見切れるため。上端を離れるかマップを移ると戻る（onArrive / warp）
     Sound.play('rivalMeet');   // 登場曲。戦闘の直前（EncounterScene）で止まり、戦闘後は町の曲に戻る
     this.emote = { t: 45, onDone: () => say('おーい！ ちょっと まてよ！', () => {
       this.walkActor(actor, ['up', 'up', 'up', 'up', 'up', 'up'], () => {
