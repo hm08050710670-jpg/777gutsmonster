@@ -25,7 +25,7 @@ const PuzzleFx = board => {
 
   // ---- コンボ数の文字：消えた場所に大きく出て、つぎのコンボが来ると小さくなってその場に残る ----
   //   端末によって文字の縁取りの出方が変わらないよう、CSS ではなく canvas に描く
-  const BIG = .17, SMALL = .062, SHOW = 1000, OUT = 220;   // 文字の大きさ（盤面の幅に対する比）、最後に見せる時間・消える時間（ms）
+  const BIG = .06, SMALL = .04, SHOW = 1000, OUT = 220;   // 文字の大きさ（盤面の幅に対する比）、最後に見せる時間・消える時間（ms）
   // 色は1コンボごとに変わる：2 白、3 水色、4 黄色、5 オレンジ、6 赤、7以上 レインボー。[上, 中, 下] で上を明るくしてつやを出す
   const COLORS = [['#ffffff', '#ffffff', '#dff1ff'], ['#ffffff', '#7fecff', '#1fc0ff'], ['#ffffd0', '#fff02e', '#ffc400'], ['#fff0a0', '#ffac1f', '#ff6a00'], ['#ffc0a0', '#ff4030', '#ea0f1e']];
   const RAINBOW = ['#3fd6ff', '#4dffb0', '#e4ff3a', '#ffd21f', '#ff8a2e', '#ff4d9a'];
