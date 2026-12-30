@@ -58,6 +58,7 @@ const DATA = {
     combo10: 'assets/sfx/combo/10.wav',    combo11: 'assets/sfx/combo/11.wav',    combo12: 'assets/sfx/combo/12.wav',    combo13: 'assets/sfx/combo/13.wav',
     combo14: 'assets/sfx/combo/14.wav',    combo15: 'assets/sfx/combo/15.wav',    combo16: 'assets/sfx/combo/16.wav',    combo17: 'assets/sfx/combo/17.wav',
     combo18: 'assets/sfx/combo/18.wav',    combo19: 'assets/sfx/combo/19.wav',    combo20: 'assets/sfx/combo/20.wav',
+    heal: 'assets/sfx/heal.wav',   // 受付の回復音（1.9秒）。tools/heal-audio.py で合成
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）
     rivalEncounter: 'assets/sfx/rival_encounter.wav',   // ノブオ戦の直前ジングル（3.3秒）。tools/rival-audio.py で合成
     danger: 'assets/sfx/49_predator_warning.wav',   // 49番：危険な野生モンスター遭遇ジングル（3.65秒）。出現表の項目に danger: true を付けた相手で鳴る
@@ -129,7 +130,7 @@ const DATA = {
       ],
     },
     town: {
-      name: 'ガッツタウン', bgm: 'town', npcTurn: true,   // npcTurn: 立っている人が ときどき向きを変える
+      name: 'ガッツタウン', bgm: 'town',
       // 36×22。研究所は左上、GOLF GUTS は右上、北出口（ガーデンロード）は中央の縦道の上端
       rows: [
         'WWWWWWWWWWWWWPWWWWWWWWWWWWWWWWWWWWWW',
@@ -396,7 +397,7 @@ const DATA = {
       ],
     },
     town2: {
-      name: 'ガーデンプレース', bgm: 'town', npcTurn: true, flagOnEnter: 'town2',
+      name: 'ガーデンプレース', bgm: 'town', flagOnEnter: 'town2',
       // 北（中央の縦道の上）が庭園の入口
       rows: [
         'WWWWWWWWWPWWWWWWWWWW',

@@ -4,6 +4,24 @@
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const FACE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
+// 受付で回復しているあいだの「間」：会話ウィンドウのまま 回復音を鳴らし、「・」が音に合わせて 3つ ならぶ。終わるまで操作は受けない
+//   時間は壁時計で測るので、ミュートや音源なしでも同じ長さで進む
+class HealScene {
+  constructor(name, onDone) {
+    this.overlay = true; this.onDone = onDone;
+    this.win = new DialogScene({ text: '・ ・ ・', name }); this.win.chars = 0;
+  }
+  enter() { this.t0 = performance.now(); if (Sound.playSfx('heal')) Sound.duck(HealScene.SEC); }
+  elapsed() { return (performance.now() - this.t0) / 1000; }
+  update() {
+    this.win.chars = Math.min(3, 1 + Math.floor(this.elapsed() / HealScene.STEP)) * 2 - 1;
+    if (this.elapsed() >= HealScene.SEC) { Game.pop(); this.onDone(); }
+  }
+  draw(ctx, frame) { this.win.draw(ctx, frame); }
+}
+HealScene.SEC = 1.9;    // 回復にかかる時間（heal.wav と同じ長さ）
+HealScene.STEP = 0.38;  // 「・」の間隔（tools/heal-audio.py の STEP と同じ）
+
 class FieldScene {
   constructor() {
     this.overlay = false;
@@ -89,7 +107,7 @@ class FieldScene {
     if (this.ballFx) { const f = this.ballFx; f.t++; if (f.t >= 44) { this.ballFx = null; f.done(); } return; }   // ボールを取る演出中は操作不可
     if (this.emote) { if (--this.emote.t <= 0) { const f = this.emote.onDone; this.emote = null; f && f(); } return; }   // 「！」が出ている間は操作不可
     if (this.updateActor()) return;   // カットシーン中は操作不可
-    if (this.map.npcTurn) this.turnNpcs();
+    if (!this.map.indoor) this.turnNpcs();
     if (this.moving > 0) {
       this.moving--;
       if (this.moving === 0) this.onArrive();
@@ -114,7 +132,7 @@ class FieldScene {
     }
   }
 
-  // 街の人：ときどき向きを変える（1.5〜4秒ごと、人ごとにばらばら。正面を少し多めに）。会話中は update が止まるので主人公を向いたまま
+  // 屋外（町・道・森・コース）に立っている人：ときどき向きを変える（1.5〜4秒ごと、人ごとにばらばら。正面を少し多めに）。会話中は update が止まるので主人公を向いたまま
   turnNpcs() {
     const wait = () => 90 + Math.floor(Math.random() * 150);
     for (const ev of this.events()) {
@@ -190,8 +208,11 @@ class FieldScene {
     if (ev.kaede) { this.talkKaede(ev); return; }
     if (ev.heal) {
       say(ev.text, () => {
-        Party.full(st);
-        say(st.party.length ? 'なかまは げんきに なった！' : 'なかまが いないみたいですね。', () => Save.auto(st), ev.name);
+        if (!st.party.length) { say('なかまが いないみたいですね。', () => Save.auto(st), ev.name); return; }
+        Game.push(new HealScene(ev.name, () => {
+          Party.full(st);
+          say('なかまは げんきに なった！', () => Save.auto(st), ev.name);
+        }));
       }, ev.name);
       return;
     }

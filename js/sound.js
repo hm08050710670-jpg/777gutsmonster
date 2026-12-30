@@ -120,6 +120,14 @@ const Sound = (() => {
     wanted = null;
     if (current) { fadeOut(current); current = null; }
   }
+  // 効果音を聞かせたいあいだだけ BGM を小さくして、sec 秒後に元へ戻す（曲は止めない）
+  function duck(sec, level = 0.25) {
+    if (!current || !current.src) return;
+    const p = current.gain.gain, t = ctx.currentTime;
+    p.cancelScheduledValues(t); p.setValueAtTime(p.value, t);
+    p.linearRampToValueAtTime(level, t + 0.12);
+    p.setValueAtTime(level, t + Math.max(0.12, sec)); p.linearRampToValueAtTime(1, t + Math.max(0.12, sec) + FADE);
+  }
   function setEnabled(v) {
     enabled = v;
     if (!v) { const keep = current ? current.name : wanted; stop(); wanted = keep; }
@@ -128,5 +136,5 @@ const Sound = (() => {
   const currentName = () => (current ? current.name : null);
   const status = () => ({ unlocked, ctx: ctx ? ctx.state : null, current: currentName(), wanted, loaded: Object.keys(buffers) });
 
-  return { installUnlock, unlock, play, stop, setEnabled, currentName, status, playSfx, now, diag };
+  return { installUnlock, unlock, play, stop, setEnabled, currentName, status, playSfx, duck, now, diag };
 })();
