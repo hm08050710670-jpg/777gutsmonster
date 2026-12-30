@@ -499,7 +499,7 @@ AHHHHHHHHHHHHA
 ..AFFFHHHHHHHA
 ...AFFFHHHHHHA
 """ + SIDE)
-# オクムラ博士：黒髪・白く光るメガネ（W）
+# オクムラ博士：黒髪・黒ぶちに白いレンズ（W）のメガネ。目はレンズに隠れる
 HEADS['prof'] = dict(down="""
 ....AAAAAA....
 ..AAHHHHHHAA..
@@ -508,10 +508,10 @@ HEADS['prof'] = dict(down="""
 .AHHHHHHHHHHA.
 .AHFHHFFHHFHA.
 AHFFFFFFFFFFHA
-AFGGGGFFGGGGFA
-.AWWGAGGAGWWA.
-..AFFAFFAFFA..
-...AFFFFFFA...
+AFFGGGFFGGGFFA
+.AGWWWGGWWWGA.
+..AWWWFFWWWA..
+...AGGFFGGA...
 """, up="""
 ....AAAAAA....
 ..AAHHHHHHAA..
@@ -531,10 +531,10 @@ AFHHHHHHHHHHFA
 ..AHHHHHHHHHA.
 ..AHHHHHHHHHA.
 ..AHFHFHHHHHHA
-..AGGGGGHHHHHA
-..AWGAFFDDDDA.
-..AFFAFFDDDDA.
-...AFFFFDDAA..
+..AGGGGFHHHHHA
+..AWWWGGDDDDA.
+..AWWWGFDDDDA.
+...AGGFFDDAA..
 ....AFFFDA....
 """)
 
@@ -612,6 +612,7 @@ def check(npc, hero):
                 for y in range(H):
                     for x in range(W):
                         if on(x, y) and not (on(x - 1, y) and on(x + 1, y) and on(x, y - 1) and on(x, y + 1)): assert im.getpixel((x, y)) == OUT, ('縁の色', n, d, s, x, y)
+            if n == 'npc_prof': continue   # 博士の目は白いレンズに隠れている
             for x, y in {'down': ((5, 8), (8, 8), (5, 9), (8, 9)), 'left': ((5, 7), (5, 8)), 'right': ((8, 7), (8, 8))}.get(d, ()):
                 assert hero[f'hm_{d}0'].getpixel((x, y)) == OUT == npc[f'{n}_{d}0'].getpixel((x, y)), ('目の位置', n, d, x, y)
 
