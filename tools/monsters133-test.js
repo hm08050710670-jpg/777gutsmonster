@@ -32,6 +32,18 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
   });
   ok(!r2.wrong.length, '新しい進化後は野生に出ない', r2.wrong.join(',')); ok(!r2.missing.length && !r2.dup && r2.want === 63, '進化しない姿・進化前の63体が全員野生に出る', JSON.stringify(r2.per));
 
+  const r2b = await page.evaluate(() => {   // バンカニはバンカーだけ：草むら・バンカーのマスに実際に着いたときの抽選で確かめる
+    const push = Game.push, rnd = Math.random, out = {}; let got = null; Game.push = s => { if (s.enemy) got = s.enemy.id; };
+    for (const [k, m] of Object.entries(DATA.MAPS)) { if (!m.encounters) continue;
+      for (const ch of ['T', 'K']) { const y = m.rows.findIndex(r => r.includes(ch)); if (y < 0) continue; const x = m.rows[y].indexOf(ch), seen = {};
+        const st = Save.newGame('T', 'm'); st.party = [makeMonster('kokegame', 10)]; Party.full(st); st.map = k; st.x = x; st.y = y; st.flags = { starter: true }; Game.state = st; const f = new FieldScene(); f.enter && f.enter();
+        for (let i = 0; i < 6000; i++) { got = null; f.onArrive(); if (got) seen[got] = (seen[got] || 0) + 1; } out[k + ':' + ch] = seen; } }
+    Game.push = push; return out;
+  });
+  const grass = Object.entries(r2b).filter(([k]) => k.endsWith(':T')), sand = Object.entries(r2b).filter(([k]) => k.endsWith(':K'));
+  ok(grass.length && grass.every(([, s]) => Object.keys(s).length && !s.bankani), '草むらにバンカニは出ない', grass.map(([k, s]) => k + Object.keys(s).length).join(' '));
+  ok(sand.length && sand.every(([, s]) => s.bankani), 'バンカーにはバンカニが出る', JSON.stringify(Object.fromEntries(sand)));
+
   const r3 = await page.evaluate(() => {   // 手に入れる道（最初の3体・野生・進化）が無い個体
     const got = new Set([...DATA.STARTERS, ...Object.values(DATA.MAPS).flatMap(m => [...(m.encounters || []), ...(m.bunker || [])].map(e => e.id))]);
     for (let i = 0; i < 5; i++) for (const g of [...got]) { const e = DATA.MONSTERS[g].evo; if (e) got.add(e[0]); }
