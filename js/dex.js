@@ -54,7 +54,7 @@ const DEX = [
   { no: 36, id: 'netsuzemi',  name: 'ネツゼミ',     type: 'ほのお', stage: 2, evo: ['magmazemi', 32] },
   { no: 37, id: 'magmazemi',  name: 'マグマゼミ',   type: 'ほのお', stage: 3 },
   { no: 38, id: 'hikabuto',   name: 'ヒカブト',     type: 'ほのお', stage: 1, evo: ['honokabu', 16] },
-  { no: 39, id: 'honokabu',   name: 'ホノカブ',     type: 'ほのお', stage: 2, evo: ['magukabuto', 32] },
+  { no: 39, id: 'honokabu',   name: 'ホノカブト',    type: 'ほのお', stage: 2, evo: ['magukabuto', 32] },
   { no: 40, id: 'magukabuto', name: 'マグカブト',   type: 'ほのお', stage: 3 },
   { no: 41, id: 'kaledo',     name: 'カレド',       type: 'ほのお', stage: 1, evo: ['kaledoni', 16] },
   { no: 42, id: 'kaledoni',   name: 'カレドニ',     type: 'ほのお', stage: 2, evo: ['kaledonian', 34] },
@@ -121,15 +121,15 @@ const DEX = [
   { no: 93, id: 'ryukyu',     name: 'リュウキュウ', type: 'かぜ', stage: 2 },
   { no: 94, id: 'gaura',      name: 'ガウラ',       type: 'かぜ', stage: 1, evo: ['sodegaura', 22] },
   { no: 95, id: 'sodegaura',  name: 'ソデガウラ',   type: 'かぜ', stage: 2 },
-  { no: 96, id: 'basa',       name: 'バサー',       type: 'かぜ', stage: 1, evo: ['basaju', 22] },
-  { no: 97, id: 'basaju',     name: 'バサージュ',   type: 'かぜ', stage: 2 },
+  { no: 96, id: 'basa',       name: 'パサー',       type: 'かぜ', stage: 1, evo: ['basaju', 22] },
+  { no: 97, id: 'basaju',     name: 'パサージュ',   type: 'かぜ', stage: 2 },
   { no: 98, id: 'takanodai',  name: 'タカノダイ',   type: 'かぜ', stage: 1, evo: ['narita', 16] },
   { no: 99, id: 'narita',     name: 'ナリタ',       type: 'かぜ', stage: 2, evo: ['bouso', 32] },
   { no: 100, id: 'bouso',     name: 'ボウソウ',     type: 'かぜ', stage: 3 },
   // ---- じめん ----
   { no: 101, id: 'tsuchidango', name: 'ツチダンゴ', type: 'じめん', stage: 1, evo: ['sunadango', 16] },
   { no: 102, id: 'sunadango',   name: 'スナダンゴ', type: 'じめん', stage: 2, evo: ['gandongo', 32] },
-  { no: 103, id: 'gandongo',    name: 'ガンドンゴ', type: 'じめん', stage: 3 },
+  { no: 103, id: 'gandongo',    name: 'ガンダンゴ', type: 'じめん', stage: 3 },
   { no: 104, id: 'anamogu',     name: 'アナモグ',   type: 'じめん', stage: 1, evo: ['horimogu', 16] },
   { no: 105, id: 'horimogu',    name: 'ホリモグ',   type: 'じめん', stage: 2, evo: ['daichimogu', 32] },
   { no: 106, id: 'daichimogu',  name: 'ダイチモグ', type: 'じめん', stage: 3 },
@@ -140,7 +140,7 @@ const DEX = [
   { no: 111, id: 'rokku',       name: 'ロック',     type: 'じめん', stage: 1, evo: ['rokkuhiru', 22] },
   { no: 112, id: 'rokkuhiru',   name: 'ロックヒル', type: 'じめん', stage: 2 },
   { no: 113, id: 'yamazu',      name: 'ヤマズ',     type: 'じめん', stage: 1, evo: ['katayamazu', 20] },
-  { no: 114, id: 'katayamazu',  name: 'カタヤマズ', type: 'じめん', stage: 2 },
+  { no: 114, id: 'katayamazu',  name: 'カタヤマヅ', type: 'じめん', stage: 2 },
   { no: 115, id: 'dangoru',     name: 'ダンゴル',   type: 'じめん', stage: 1, evo: ['ranzan', 20] },
   { no: 116, id: 'ranzan',      name: 'ランザン',   type: 'じめん', stage: 2 },
   { no: 117, id: 'kyameru',     name: 'キャメル',   type: 'じめん', stage: 1 },
@@ -165,7 +165,7 @@ const DEX = [
   { no: 134, id: 'yomiuri',    name: 'ヨミウリ',   type: 'やみ', stage: 3 },
   // ---- ノーマル ----
   { no: 135, id: 'hatakon',  name: 'ハタコン',   type: 'ノーマル', stage: 1, evo: ['binkon', 12] },
-  { no: 136, id: 'binkon',   name: 'ビンコン',   type: 'ノーマル', stage: 2, evo: ['tanugoru', 24] },
+  { no: 136, id: 'binkon',   name: 'ピンコン',   type: 'ノーマル', stage: 2, evo: ['flagcon', 24] },
   { no: 139, id: 'tanugoru', name: 'タヌゴル',   type: 'ノーマル', stage: 2, evo: ['tanuking', 36] },
   { no: 140, id: 'tanuking', name: 'タヌキング', type: 'ノーマル', stage: 3 },
   { no: 141, id: 'sagami',   name: 'サガミ',     type: 'ノーマル', stage: 1, evo: ['totsuka', 14] },
@@ -183,6 +183,12 @@ const DEX = [
   { no: 151, id: 'kinomushi',  name: 'キノムシ',     type: 'くさ', stage: 1, evo: ['kinomino', 7] },
   { no: 152, id: 'kinomino',   name: 'キノミノ',     type: 'くさ', stage: 2, evo: ['honeybal', 10] },
   { no: 153, id: 'honeybal',   name: 'ハニーバル',   type: 'くさ', stage: 3 },
+  // ---- 図鑑133体版で加わった個体（2027-01-02。旧ミズガモ系とは別のIDにして残す） ----
+  { no: 154, id: 'dorogamo',   name: 'ドロガモ',     type: 'みず', stage: 1, evo: ['numagamo', 16] },
+  { no: 155, id: 'numagamo',   name: 'ヌマガモ',     type: 'みず', stage: 2, evo: ['hedorogamo', 32] },
+  { no: 156, id: 'hedorogamo', name: 'ヘドロガモ',   type: 'みず', stage: 3 },
+  { no: 157, id: 'flagcon',    name: 'フラッグコン', type: 'ノーマル', stage: 3 },
+  { no: 158, id: 'tanupon',    name: 'タヌポン',     type: 'ノーマル', stage: 1, evo: ['tanugoru', 16] },
 ];
 
 // タイプ相性（攻撃側→防御側）。未定義は1倍。
