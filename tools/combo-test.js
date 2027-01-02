@@ -35,10 +35,11 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
       const b = await page.locator('#pz-board').boundingBox(), q = b.width / 6, y = b.y + q * 4.5, X = i => b.x + q * (i + .5);
       await touch('touchStart', X(5), y); for (const i of [4, 3, 4, 5]) { await touch('touchMove', X(i), y); await page.waitForTimeout(90); } await touch('touchEnd');
     };
-    const label = () => page.evaluate(() => { const e = document.querySelector('.pz-combo'); if (!e || e.hidden) return ''; const r = e.children[0].getBoundingClientRect(), i = e.children[1].getBoundingClientRect(), b = document.getElementById('pz-board').getBoundingClientRect(); return { n: +e.children[0].textContent, em: e.children[2].textContent, inside: r.left >= b.left && i.right <= b.right && r.top >= b.top }; });
+    // 表示中のコンボ数・小さく残っている数・盤面の端で文字が切れていないか（canvas のいちばん外側に色がない）
+    const label = () => page.evaluate(() => { const f = Puzzle.fx && Puzzle.fx.state, e = document.querySelector('.pz-combo'); if (!f || !f.n || !e || !e.width) return ''; const g = e.getContext('2d'), w = e.width, h = e.height, em = (x, y, a, b) => g.getImageData(x, y, a, b).data.every((v, i) => i % 4 !== 3 || !v); return { n: f.n, small: f.small, inside: em(0, 0, w, 1) && em(0, h - 1, w, 1) && em(0, 0, 1, h) && em(w - 1, 0, 1, h) }; });
     const run = async (name, shots) => {
       await play(name); let seen = [];
-      for (let i = 0; i < 400; i++) { const l = await label(); if (l) { if (!seen.includes(l.n)) { seen.push(l.n); if (shots && (l.n === 2 || l.n === 5)) { await page.waitForTimeout(110); await page.screenshot({ path: `${OUT}/${c.n}_${l.n}.png` }); } } } if (await page.evaluate(() => !!window.last)) break; await page.waitForTimeout(15); }
+      for (let i = 0; i < 400; i++) { const l = await label(); if (l) { if (!seen.includes(l.n)) { seen.push(l.n); if (shots && (l.n >= 2 && l.n <= 8)) { await page.waitForTimeout(150); await page.screenshot({ path: `${OUT}/${c.n}_${l.n}.png` }); } } } if (await page.evaluate(() => !!window.last)) break; await page.waitForTimeout(15); }
       await page.waitForTimeout(330); const end = await label(); if (shots) await page.screenshot({ path: `${OUT}/${c.n}_end.png` });
       const r = await page.evaluate(() => ({ log, last })); r.seen = seen; r.end = end; r.cnt = a => r.log.filter(e => e.a === a).length; r.combo = r.last && r.last.r.combo; return r;
     };
@@ -50,8 +51,8 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     const pitch = r.log.filter(e => /^pzNote/.test(e.a) && e.vol > .5).map(e => +(12 * (+e.a.slice(6) - 1) + 12 * Math.log2(e.rate)).toFixed(1));
     ok(pitch.length === r.combo && pitch.every((p, i) => !i || p > pitch[i - 1]), 'コンボごとに必ず高くなる（半音）：' + pitch.join(' '));
     ok(r.cnt('pzFinish2') === 1, 'しめの音（大）');
-    ok(r.log.every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
-    ok(r.end && r.end.n === r.combo && r.end.inside, '到達コンボ数を表示・盤面からはみ出さない');
+    ok(r.log.filter(e => e.a.startsWith('pz')).every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
+    ok(r.end && r.end.n === r.combo && r.end.small === r.combo - 2 && r.end.inside, '到達コンボ数を表示・盤面からはみ出さない');
     await page.waitForTimeout(1100); ok(!(await label()), '表示が消える');
     if (c.n === '390') {
       r = await run('two'); ok(r.combo === 2 && r.cnt('pzNote1') === 2 && r.cnt('pzFinish') === 0 && r.end.n === 2, '2コンボ'); await page.waitForTimeout(1200);

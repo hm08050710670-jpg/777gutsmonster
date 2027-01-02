@@ -10,6 +10,7 @@ const CONFIG = {
   TEXT_SPEED: 2,
   ENCOUNTER_RATE: 12,
   SFX_VOLUME: 0.8,   // 効果音（遭遇ジングルなど）の音量。BGM（Sound の gain 0.7）に対する相対値
+  HIT_FX: 1,         // 攻撃・被弾の演出の強さ（1＝標準、0.5＝ひかえめ、1.5＝強め）。js/hit-fx.js
   COMBO_WAIT: 220,   // パズル：1コンボごとの間（ms）。上がっていく音と数字が1つずつ伝わる長さ（以前は150）
   ENCOUNTER_KIND: 'danger',   // 通常の草むら遭遇で使う演出・ジングル：'danger'＝49番（予兆つき）／'wild'＝16番。出現表の項目に danger:true / kind:'wild' があればそちら優先
   DANGER_ENCOUNTER_SEC: 3.65,   // 危険遭遇演出の長さ（音源が使えないときの既定値）
