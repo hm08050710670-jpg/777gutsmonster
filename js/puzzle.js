@@ -9,7 +9,7 @@
        onTick()            {},   // ボールを1マス動かすたび（操作音用）
        onMatch(group, n)   {},   // 1グループ消えるたび（group={color,cells}, n=コンボ番号）
        onDrop()            {},   // 消えたあと、上のボールが落ちてきたとき
-       onResolve(result)   {},   // 連鎖がすべて終わったとき（result={combo, counts:{red:3,...}, total}）
+       onResolve(result)   {},   // ボールを動かして連鎖がすべて終わったとき。1つもそろわなくても combo=0 で呼ぶ（result={combo, counts:{red:3,...}, total}）
      });
      puzzle.lock() / puzzle.unlock()  … 操作の禁止/許可（敵のターン中など）
      puzzle.reset()                    … 盤面を作り直す
@@ -81,7 +81,7 @@ function mount(boardEl, opts){
     }
   },{passive:true});
   function swapTo(nr,nc){ const other=grid[nr][nc]; grid[nr][nc]=grab.b; grid[grab.r][grab.c]=other; setPos(other,grab.r,grab.c); grab.r=nr; grab.c=nc; moved=true; onTick(); }
-  function release(e){ if(!grab||(e&&e.pointerId!==grab.id)) return; const g=grab; grab=null; g.b.el.classList.remove('held'); setPos(g.b,g.r,g.c); if(moved) setTimeout(resolve,110); }
+  function release(e){ if(!grab||(e&&e.pointerId!==grab.id)) return; const g=grab; grab=null; g.b.el.classList.remove('held'); setPos(g.b,g.r,g.c); if(moved){ busy=true; setTimeout(resolve,110); } }   // 判定までの間に次のボールをつかませない（1回の操作＝1ターン）
   window.addEventListener('pointerup',release); window.addEventListener('pointercancel',release);
 
   /* ---- 3つ以上の判定（縦横、L字・T字・多連結もひとまとまり）---- */
@@ -124,7 +124,7 @@ function mount(boardEl, opts){
       await wait(260);
     }
     busy=false;
-    if(combo>0) onResolve({combo,counts,total,groups:groupsOut});
+    onResolve({combo,counts,total,groups:groupsOut});
   }
 
   window.addEventListener('resize',layout);
