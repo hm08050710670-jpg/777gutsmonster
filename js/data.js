@@ -53,6 +53,8 @@ const DATA = {
     pzGrab: 'assets/sfx/pz_grab.wav', pzTick: 'assets/sfx/pz_tick.wav', pzPop: 'assets/sfx/pz_pop.wav', pzDrop: 'assets/sfx/pz_drop.wav',
     pzFinish: 'assets/sfx/pz_finish.wav', pzFinish2: 'assets/sfx/pz_finish2.wav',
     pzNote1: 'assets/sfx/pz_note1.wav', pzNote2: 'assets/sfx/pz_note2.wav', pzNote3: 'assets/sfx/pz_note3.wav',   // コンボごとに上がる音階（ソから1オクターブずつ）
+    // 攻撃・被弾（tools/hit-audio.py で合成）。鳴らす場所は js/hit-fx.js
+    hitSwing: 'assets/sfx/hit_swing.wav', hit1: 'assets/sfx/hit_1.wav', hit2: 'assets/sfx/hit_2.wav', hit3: 'assets/sfx/hit_3.wav', hitHurt: 'assets/sfx/hit_hurt.wav', hitGuard: 'assets/sfx/hit_guard.wav',
     healSet: 'assets/sfx/heal_set.wav',   // ガッツボールをカウンターに置く「コト」。tools/heal-audio.py で合成
     heal: 'assets/sfx/heal.wav',   // 受付の回復音（1.9秒）。tools/heal-audio.py で合成
     encounter: 'assets/sfx/16_sharp_alert.wav',   // 16番「ピリッと緊張」：野生遭遇ジングル（2.4秒）

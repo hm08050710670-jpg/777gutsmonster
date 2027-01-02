@@ -30,6 +30,7 @@ js/sound.js           Web Audio：BGM（ループ・フェード）、効果音 
 js/save.js            セーブ（localStorage）＋セーブコード encode/decode
 js/ui.js              ADVENTURE NOTE、名前入力、保存表示
 js/puzzle-fx.js       パズルの操作音・コンボごとに高くなる音・コンボ数の表示（音は tools/puzzle-audio.py で合成。確認は tools/combo-test.js）
+js/hit-fx.js          攻撃・被弾の演出（突進・ヒットストップ・のけぞり・火花・揺れ・打撃音）。強さは CONFIG.HIT_FX（音は tools/hit-audio.py、確認は tools/hit-test.js）
 js/scenes/title.js    タイトル → なまえ → せいべつ → プレビュー（裏技 ↑↓B↓↓ でテストメニュー）
 js/scenes/field.js    フィールド：移動、ワープ、NPC 会話（gift）、遭遇判定（草むら T／バンカー K）
 js/scenes/battle.js   Puzzle（DOM）、BattleScene、遭遇演出（Encounter / EncounterScene / ENC_PRESET）、startWildBattle

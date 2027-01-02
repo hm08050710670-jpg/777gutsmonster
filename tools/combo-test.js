@@ -50,7 +50,7 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     const pitch = r.log.filter(e => /^pzNote/.test(e.a) && e.vol > .5).map(e => +(12 * (+e.a.slice(6) - 1) + 12 * Math.log2(e.rate)).toFixed(1));
     ok(pitch.length === r.combo && pitch.every((p, i) => !i || p > pitch[i - 1]), 'コンボごとに必ず高くなる（半音）：' + pitch.join(' '));
     ok(r.cnt('pzFinish2') === 1, 'しめの音（大）');
-    ok(r.log.every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
+    ok(r.log.filter(e => e.a.startsWith('pz')).every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
     ok(r.end && r.end.n === r.combo && r.end.inside, '到達コンボ数を表示・盤面からはみ出さない');
     await page.waitForTimeout(1100); ok(!(await label()), '表示が消える');
     if (c.n === '390') {
