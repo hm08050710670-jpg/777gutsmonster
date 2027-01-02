@@ -5,7 +5,20 @@
 // ============================================================
 // 使用するモンスター。null にすると図鑑の全員が使われる。
 //   （2026-09-28：御三家以外はいったん外す。新しいドット絵ができた個体から追加していく）
-const DEX_ENABLED = ['kokegame', 'morigame', 'nushigame', 'hinoshishi', 'shishiburn', 'shishivolke', 'amepiyo', 'amegamo', 'doshagamo', 'bubu', 'mantou', 'bankani', 'oobankani', 'shibatta', 'rafubatta', 'shigebatta', 'kokemogu', 'rafumoggu', 'mogujuou', 'nidomu', 'nyakimi', 'nyakimino', 'nyakiageha', 'kinomushi', 'kinomino', 'honeybal'];
+const DEX_ENABLED = ['kokegame', 'morigame', 'nushigame', 'hinoshishi', 'shishiburn', 'shishivolke', 'amepiyo', 'amegamo', 'doshagamo', 'bubu', 'mantou', 'bankani', 'oobankani', 'shibatta', 'rafubatta', 'shigebatta', 'kokemogu', 'rafumoggu', 'mogujuou', 'nidomu', 'nyakimi', 'nyakimino', 'nyakiageha', 'kinomushi', 'kinomino', 'honeybal',
+  // 図鑑133体版（2027-01-02 追加。絵は tools/dex133-art.py で原本から取り込み）
+  'yotsubausa', 'clovernny', 'matsurisu', 'matsuborisu', 'matsuboking', 'donglisu', 'donglion', 'kameri', 'camellia', 'nasu',
+  'ibaraki', 'sayama', 'hannou', 'miyoshi', 'asakura', 'atsuzemi', 'netsuzemi', 'magmazemi', 'hikabuto', 'honokabu',
+  'magukabuto', 'kaledo', 'kaledoni', 'kaledonian', 'sanhiru', 'sanhiruzu', 'hirono', 'akagi', 'dorogamo', 'numagamo',
+  'hedorogamo', 'ikekoi', 'mizukoi', 'nushikoi', 'amekero', 'doshakero', 'doshakeroro', 'domari', 'tsudomari', 'natsudomari',
+  'shizu', 'shizuhiru', 'shizuhiruzu', 'kasumi', 'kasumiga', 'kasumigaseki', 'arai', 'ooarai', 'tone', 'ootone',
+  'kawana', 'abiko', 'yokohama', 'biwako', 'seta', 'hamano', 'hirakawa', 'mishima', 'otaru', 'birisu',
+  'biririsu', 'kaminarisu', 'birineko', 'biririneko', 'rainyan', 'ryuga', 'ryugasaki', 'kogane', 'koganei', 'edosaki',
+  'resamu', 'soubu', 'ryuki', 'ryukyu', 'gaura', 'sodegaura', 'basa', 'basaju', 'takanodai', 'narita',
+  'bouso', 'tsuchidango', 'sunadango', 'gandongo', 'anamogu', 'horimogu', 'daichimogu', 'hakone', 'daihakone', 'rokku',
+  'rokkuhiru', 'yamazu', 'katayamazu', 'dangoru', 'ranzan', 'kyameru', 'musashi', 'rokkou', 'katsuragi', 'hatakon',
+  'binkon', 'flagcon', 'tanupon', 'tanugoru', 'tanuking', 'sagami', 'totsuka', 'fuchu', 'wagou',
+];
 
 // 表示の大きさ（枠に対する割合）。基本は進化段階で決まる：1段目 0.6／2段目 0.8／3段目 1.0
 // 個別に変えたいときは DEX_SIZE に書く（虫などさらに小さいもの）

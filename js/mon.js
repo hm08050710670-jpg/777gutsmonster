@@ -61,7 +61,7 @@ const Mon = (() => {
     ctx.restore();
     return true;
   }
-  const has = id => ready && !!meta[id];
+  const has = id => hasPx(id) || (ready && !!meta[id]);
   // back=true：後ろ姿があればそれを（反転なし）、無ければ正面を左右反転
   function draw(ctx, id, x, y, scale = 1, flip = false, back = false) {
     if (hasPx(id)) return drawPx(ctx, id, x, y, scale, flip, back);
