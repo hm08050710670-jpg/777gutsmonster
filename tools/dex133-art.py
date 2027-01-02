@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """図鑑133体の原本（正面＋後ろ姿の横並びPNG）を等倍ドット絵にして assets/monsters_px.png / .json に取り込む。
   python3 tools/dex133-art.py <素材ZIPを展開したフォルダ> [--only 番号,番号]
-  - 001〜024 は取り込み済みの絵を使うので対象外（既存の絵は1ドットも変えない）
+  - 001〜024 は取り込み済みの絵を使うので対象外（図鑑の絵に差し替えると決まった REDO だけ取り込む）
   - 透過原本（source_pngs）があればそれを、無ければ図鑑の掲載画像（catalog_assets）を使う
   - 原本のドットは幅が少しずつ揺れているので、境界に沿わせた格子で読み、1マス＝1ドットの正方形にそろえる
 """
@@ -12,6 +12,7 @@ from scipy import ndimage
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = sys.argv[1]; ONLY = next((set(a.split(',')) for p, a in zip(sys.argv, sys.argv[1:]) if p == '--only'), None)
 CELL, COLS, KEEP = 80, 8, 24
+REDO = {'004', '005'}   # ヒノシシ・シシバーンは図鑑の絵に差し替え（2027-01-02 ユーザー決定）
 # 図鑑の名前 → ゲームの内部ID。同名が2件あるものは、進化系列と属性が合うほうを指定
 SAME = {'ドングリス': 'donglisu', 'アカギ': 'akagi'}
 ids = {}
@@ -78,7 +79,7 @@ def main():
     px = json.load(open('assets/monsters_px.json')); at = Image.open('assets/monsters_px.png').convert('RGBA')
     for c in sorted(glob.glob(f'{SRC}/catalog_assets/*.png')):
         no, name = os.path.basename(c)[:-4].split('_', 1)
-        if int(no) <= KEEP or (ONLY and no not in ONLY): continue
+        if (int(no) <= KEEP and no not in REDO) or (ONLY and no not in ONLY): continue
         i = ids[name]; s = f'{SRC}/source_pngs/{no}_{name}.png'; (f, b), p = convert(s if os.path.exists(s) else c, PITCH_MIN.get(no, 0))
         if i not in px:
             n = len(px) * 2; px[i] = {k: [(n + d) % COLS * CELL, (n + d) // COLS * CELL, 0, 0] for d, k in enumerate('fb')}

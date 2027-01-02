@@ -839,7 +839,7 @@ const WILD_ADD = {
   course1: { level: [4, 6], ids: ['miyoshi', 'asakura', 'kaledo', 'sanhiru', 'hirono', 'resamu'] },
   course2: { level: [5, 7], ids: ['dorogamo', 'ikekoi', 'amekero', 'shizu', 'tone', 'kawana', 'hirakawa'] },   // 池
   course3: { level: [6, 8], ids: ['ryuga', 'takanodai', 'anamogu', 'musashi', 'dangoru', 'kasumi'] },         // 林間
-  course4: { level: [7, 9], ids: ['domari', 'arai', 'biwako', 'ryuki', 'edosaki'] },
+  course4: { level: [7, 9], ids: ['domari', 'arai', 'biwako', 'ryuki', 'edosaki', 'abiko', 'yokohama'] },
   course5: { level: [6, 8], ids: ['hakone', 'rokku', 'yamazu', 'kyameru', 'rokkou', 'katsuragi'] },           // 丘
 };
 for (const [map, t] of Object.entries(WILD_ADD)) {

@@ -30,7 +30,7 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
     const all = new Set(Object.values(seen).flatMap(o => Object.keys(o))), want = Object.values(WILD_ADD).flatMap(t => t.ids);
     return { wrong: [...new Set(wrong)], missing: want.filter(i => !all.has(i)), want: want.length, dup: want.length - new Set(want).size, per: Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, Object.keys(v).length])) };
   });
-  ok(!r2.wrong.length, '新しい進化後は野生に出ない', r2.wrong.join(',')); ok(!r2.missing.length && !r2.dup && r2.want === 49, '進化前49体が全員野生に出る', JSON.stringify(r2.per));
+  ok(!r2.wrong.length, '新しい進化後は野生に出ない', r2.wrong.join(',')); ok(!r2.missing.length && !r2.dup && r2.want === 51, '進化しない姿・進化前の51体が全員野生に出る', JSON.stringify(r2.per));
 
   const r3 = await page.evaluate(() => {   // 手に入れる道（最初の3体・野生・進化）が無い個体
     const got = new Set([...DATA.STARTERS, ...Object.values(DATA.MAPS).flatMap(m => [...(m.encounters || []), ...(m.bunker || [])].map(e => e.id))]);
@@ -38,8 +38,10 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
     return Object.keys(DATA.MONSTERS).filter(i => !got.has(i));
   }); console.log('INFO 入手方法なし:', r3.join(',') || 'なし');
 
+  ok(await page.evaluate(() => ['kawana', 'abiko', 'yokohama'].every(i => !DATA.MONSTERS[i].evo) && DATA.MONSTERS.nidomu.type === 'じめん'), 'カワナ・アビコ・ヨコハマは進化しない／ニドムはじめん');
+
   // 実際の戦闘に勝って進化する
-  for (const [from, lv, to] of [['dorogamo', 15, 'numagamo'], ['binkon', 23, 'flagcon'], ['tanupon', 15, 'tanugoru'], ['kawana', 15, 'abiko']]) {
+  for (const [from, lv, to] of [['dorogamo', 15, 'numagamo'], ['binkon', 23, 'flagcon'], ['tanupon', 15, 'tanugoru'], ['hinoshishi', 13, 'shishiburn'], ['shishiburn', 27, 'shishivolke']]) {
     await page.evaluate(([f, l]) => { const st = Save.newGame('T', 'm'); st.party = [makeMonster(f, l)]; Party.full(st); st.map = 'road'; st.x = 7; st.y = 5; st.flags = { starter: true }; Game.state = st; Game.replace(new FieldScene()); Game.push(new BattleScene({ enemy: makeMonster('shibatta', 3), bg: 'fairway', onEnd: () => {} })); }, [from, lv]);
     for (let i = 0; i < 400; i++) {
       const s = await page.evaluate(() => { const t = Game.top(); if (t.constructor.name !== 'BattleScene') return 'end'; if (t.mode === 'command') { t.enemy.hp = 1; t.me.exp = 99999; t.onPuzzle({ combo: 1, total: 3, counts: {}, groups: [{ color: t.colors.small, n: 3 }] }); } return t.mode; });
@@ -52,7 +54,7 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
   ok(r5[0] === 'morigameモリガメ,nidomuニドム,bubuブブ' && r5[1] === 3 && r5[2] === 1, '今までのセーブとセーブコード', r5.join(' / '));
 
   // 見た目：戦闘画面と全員の一覧
-  for (const [en, me] of [['dorogamo', 'kawana'], ['hedorogamo', 'yokohama'], ['kaledonian', 'matsuboking'], ['sodegaura', 'flagcon']]) {
+  for (const [en, me] of [['hinoshishi', 'shishiburn'], ['shishiburn', 'hinoshishi'], ['abiko', 'yokohama'], ['kaledonian', 'matsuboking'], ['sodegaura', 'flagcon']]) {
     await page.evaluate(([e, m]) => { const st = Save.newGame('T', 'm'); st.party = [makeMonster(m, 10)]; Party.full(st); st.map = 'road'; Game.state = st; Game.replace(new FieldScene()); Game.push(new BattleScene({ enemy: makeMonster(e, 8), bg: 'fairway', onEnd: () => {} })); }, [en, me]);
     await page.waitForFunction(() => Game.top().mode === 'command', null, { timeout: 15000 }); await page.screenshot({ path: `${OUT}/battle_${en}.png` });
   }

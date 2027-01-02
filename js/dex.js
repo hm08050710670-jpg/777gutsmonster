@@ -105,9 +105,9 @@ const DEX = [
   { no: 67, id: 'ooarai',     name: 'オオアライ',   type: 'みず', stage: 2 },
   { no: 68, id: 'tone',       name: 'トネ',         type: 'みず', stage: 1, evo: ['ootone', 24] },
   { no: 69, id: 'ootone',     name: 'オオトネ',     type: 'みず', stage: 3 },
-  { no: 70, id: 'kawana',     name: 'カワナ',       type: 'みず', stage: 1, evo: ['abiko', 16] },
-  { no: 71, id: 'abiko',      name: 'アビコ',       type: 'みず', stage: 2, evo: ['yokohama', 32] },
-  { no: 72, id: 'yokohama',   name: 'ヨコハマ',     type: 'みず', stage: 3 },
+  { no: 70, id: 'kawana',     name: 'カワナ',       type: 'みず', stage: 1 },   // カワナ・アビコ・ヨコハマは進化でつながらない別々のモンスター（2027-01-02 決定）
+  { no: 71, id: 'abiko',      name: 'アビコ',       type: 'みず', stage: 1 },
+  { no: 72, id: 'yokohama',   name: 'ヨコハマ',     type: 'みず', stage: 1 },
   { no: 73, id: 'biwako',     name: 'ビワコ',       type: 'みず', stage: 1, evo: ['seta', 16] },
   { no: 74, id: 'seta',       name: 'セタ',         type: 'みず', stage: 2, evo: ['hamano', 32] },
   { no: 75, id: 'hamano',     name: 'ハマノ',       type: 'みず', stage: 3 },
