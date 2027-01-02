@@ -833,14 +833,14 @@ function skillsOf(m) { const t = TYPE_SKILLS[m.type] || TYPE_SKILLS['ノーマ�
 //   もとの出現表（各マップの encounters）はそのまま残し、ここの個体を草むらに足す。バンカーの表は変えない。
 //   DEX_ENABLED に入っていない個体は出ない。レベルは各マップのもとの表の範囲に合わせる。
 const WILD_ADD = {
-  road:    { level: [3, 5], ids: ['yotsubausa', 'donglisu', 'hatakon', 'tanupon', 'birisu', 'gaura'] },
-  forest:  { level: [4, 6], ids: ['matsurisu', 'kameri', 'ibaraki', 'hannou', 'atsuzemi', 'hikabuto', 'birineko'] },
-  plaza:   { level: [3, 5], ids: ['nasu', 'sayama', 'sagami', 'kogane', 'basa', 'tsuchidango'] },
-  course1: { level: [4, 6], ids: ['miyoshi', 'asakura', 'kaledo', 'sanhiru', 'hirono', 'resamu'] },
-  course2: { level: [5, 7], ids: ['dorogamo', 'ikekoi', 'amekero', 'shizu', 'tone', 'kawana', 'hirakawa'] },   // 池
-  course3: { level: [6, 8], ids: ['ryuga', 'takanodai', 'anamogu', 'musashi', 'dangoru', 'kasumi'] },         // 林間
-  course4: { level: [7, 9], ids: ['domari', 'arai', 'biwako', 'ryuki', 'edosaki', 'abiko', 'yokohama'] },
-  course5: { level: [6, 8], ids: ['hakone', 'rokku', 'yamazu', 'kyameru', 'rokkou', 'katsuragi'] },           // 丘
+  road:    { level: [3, 5], ids: ['yotsubausa', 'donglisu', 'hatakon', 'tanupon', 'birisu', 'gaura', 'totsuka'] },
+  forest:  { level: [4, 6], ids: ['matsurisu', 'kameri', 'ibaraki', 'hannou', 'atsuzemi', 'hikabuto', 'birineko', 'akagi', 'fuchu'] },
+  plaza:   { level: [3, 5], ids: ['nasu', 'sayama', 'sagami', 'kogane', 'basa', 'tsuchidango', 'narita', 'wagou'] },
+  course1: { level: [4, 6], ids: ['miyoshi', 'asakura', 'kaledo', 'sanhiru', 'hirono', 'resamu', 'soubu'] },
+  course2: { level: [5, 7], ids: ['dorogamo', 'ikekoi', 'amekero', 'shizu', 'tone', 'kawana', 'hirakawa', 'seta', 'mishima'] },   // 池
+  course3: { level: [6, 8], ids: ['ryuga', 'takanodai', 'anamogu', 'musashi', 'dangoru', 'kasumi', 'bouso'] },         // 林間
+  course4: { level: [7, 9], ids: ['domari', 'arai', 'biwako', 'ryuki', 'edosaki', 'abiko', 'yokohama', 'hamano', 'otaru'] },
+  course5: { level: [6, 8], ids: ['hakone', 'rokku', 'yamazu', 'kyameru', 'rokkou', 'katsuragi', 'ranzan'] },           // 丘
 };
 for (const [map, t] of Object.entries(WILD_ADD)) {
   DATA.MAPS[map].encounters.push(...t.ids.filter(id => DATA.MONSTERS[id]).map(id => ({ id, level: t.level.slice(), weight: 2 })));

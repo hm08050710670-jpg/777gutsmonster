@@ -30,7 +30,7 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
     const all = new Set(Object.values(seen).flatMap(o => Object.keys(o))), want = Object.values(WILD_ADD).flatMap(t => t.ids);
     return { wrong: [...new Set(wrong)], missing: want.filter(i => !all.has(i)), want: want.length, dup: want.length - new Set(want).size, per: Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, Object.keys(v).length])) };
   });
-  ok(!r2.wrong.length, '新しい進化後は野生に出ない', r2.wrong.join(',')); ok(!r2.missing.length && !r2.dup && r2.want === 51, '進化しない姿・進化前の51体が全員野生に出る', JSON.stringify(r2.per));
+  ok(!r2.wrong.length, '新しい進化後は野生に出ない', r2.wrong.join(',')); ok(!r2.missing.length && !r2.dup && r2.want === 63, '進化しない姿・進化前の63体が全員野生に出る', JSON.stringify(r2.per));
 
   const r3 = await page.evaluate(() => {   // 手に入れる道（最初の3体・野生・進化）が無い個体
     const got = new Set([...DATA.STARTERS, ...Object.values(DATA.MAPS).flatMap(m => [...(m.encounters || []), ...(m.bunker || [])].map(e => e.id))]);
@@ -38,7 +38,7 @@ const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.
     return Object.keys(DATA.MONSTERS).filter(i => !got.has(i));
   }); console.log('INFO 入手方法なし:', r3.join(',') || 'なし');
 
-  ok(await page.evaluate(() => ['kawana', 'abiko', 'yokohama'].every(i => !DATA.MONSTERS[i].evo) && DATA.MONSTERS.nidomu.type === 'じめん'), 'カワナ・アビコ・ヨコハマは進化しない／ニドムはじめん');
+  ok(await page.evaluate(() => 'kawana abiko yokohama hirono akagi biwako seta hamano hirakawa mishima otaru resamu soubu takanodai narita bouso dangoru ranzan sagami totsuka fuchu wagou'.split(' ').every(i => !DATA.MONSTERS[i].evo) && DATA.MONSTERS.nidomu.type === 'じめん'), '図鑑で進化が未設定の個体は進化しない／ニドムはじめん');
 
   // 実際の戦闘に勝って進化する
   for (const [from, lv, to] of [['dorogamo', 15, 'numagamo'], ['binkon', 23, 'flagcon'], ['tanupon', 15, 'tanugoru'], ['hinoshishi', 13, 'shishiburn'], ['shishiburn', 27, 'shishivolke']]) {
