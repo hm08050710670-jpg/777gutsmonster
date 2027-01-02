@@ -2,7 +2,7 @@
 // 戦闘（1対1・ターン制）
 //   new BattleScene({ enemy, onEnd(result) })  result: 'win'|'lose'|'run'
 //   自分は なかまの先頭 1匹で戦う。盤面で同じ色を3つ以上そろえると技がチャージされ、
-//   たまった技をタップして使う（技の使用はターンを消費しない。盤面を動かすと1ターン）。
+//   たまった技をタップして使う（技の使用はターンを消費しない。盤面を動かすと、そろわなくても1ターン）。
 //   色の役割：自分のタイプの 濃い＝強攻撃／基本＝中攻撃／明るい＝小攻撃、白＝防御、ピンク＝即時回復
 // ============================================================
 const ENEMY_COUNT = 3;   // 相手は 3 ターンごとに攻撃
@@ -180,7 +180,8 @@ class BattleScene {
     this.guard = false;         // 防御中（つぎの相手の攻撃を半減）
     this.sparkleIdx = -1;
     this.pops = [];             // ダメージなどの浮き文字 { x, y, text, color, t }
-    this.flashE = 0; this.flashP = 0;   // 当たったときの白点滅（コマ数）
+    this.flashE = 0;            // ボールが当たったときの白点滅（コマ数）
+    this.fx = new HitFx();      // 攻撃・被弾の演出（js/hit-fx.js）
     this.banner = null;         // 技名の帯 { text, t }
     this.text = '';             // 舞台に出す短いメッセージ（canvas）
     this.enc = opt.encounter || null;   // 野生遭遇の演出（ジングル同期）。終わるまで BGM・メッセージ・入力を待つ
@@ -224,7 +225,7 @@ class BattleScene {
   //   *Step() はステップ関数を返すだけ。msg/step は末尾に積む。途中に差し込むときは queue.unshift。
   static get PAUSE_FRAMES() { return 40; }
   say(text, onDone) { this.text = text; this.pauseT = 0; this.pauseDone = onDone; this.mode = 'pause'; }
-  pop(x, y, text, color = '#fff6d8') { this.pops.push({ x, y, text, color, t: 40 }); }
+  pop(x, y, text, color = '#fff6d8', size = 1) { this.pops.push({ x, y, text, color, t: 40, size }); }   // size＞1：ダメージの数字（大きく出て縮む）
   msgStep(text, after) { return () => { this.say(text, () => { after && after(); this.next(); }); }; }
   fnStep(fn) { return () => { fn(); this.next(); }; }
   animStep(who) { return () => { this.anim = who; this.mode = 'anim'; }; }
@@ -248,24 +249,31 @@ class BattleScene {
       ];
     }
     const move = this.enemyMove, m = DATA.MOVES[move.name];
-    // 文章は出さず、演出だけ：相手が前に出る → 自分が白く光って揺れ、ダメージの数字が浮く
+    // 文章は出さず、演出だけ：相手が突っこんでくる → 当たった瞬間に止まり、自分がのけぞって画面が揺れ、ダメージの数字が浮く
     return [
-      () => { this.lunge = { who: 'e', t: 14 }; this.mode = 'wait'; this.waitT = 14; this.waitDone = () => this.next(); },
+      () => this.strikeStep('e', 2),
       this.fnStep(() => {
         const eff = (DATA.TYPES[m.type] || {})[me.type] ?? 1;
         let d = this.dmg(en.level, m.power, en.atk, me.def, en.type === m.type ? 1.5 : 1, eff);
         let guarded = false;
         if (this.guard) { d = Math.max(1, Math.floor(d / 2)); this.guard = false; guarded = true; }
-        me.hp = Math.max(0, me.hp - d); this.pshake = 12; this.flashP = 10;
-        const pb = this.meBox();
-        this.pop(pb.cx, pb.top, `-${d}`, guarded ? '#bfe0ff' : '#ff8a7a');
-        if (guarded) this.pop(pb.cx, pb.top - 12, 'ガード!', '#bfe0ff');
-        else if (eff > 1) this.pop(pb.cx, pb.top - 12, 'ばつぐん!', '#ffd24a');
-        else if (eff < 1) this.pop(pb.cx, pb.top - 12, 'いまひとつ', '#c8d0c0');
+        me.hp = Math.max(0, me.hp - d);
+        const pb = this.meBox(), pain = d / me.maxHp;   // 演出の強さは、受けた痛さ（最大HPに対する割合）で決める
+        const lv = guarded ? 1 : me.hp <= 0 ? 4 : pain < 0.1 ? 1 : pain < 0.22 ? 2 : pain < 0.4 ? 3 : 4;
+        this.fx.impact('p', { x: pb.cx + 8, y: pb.cy - 4, type: m.type, lv, guarded });
+        this.pop(pb.cx, pb.top, `-${d}`, guarded ? '#bfe0ff' : '#ff8a7a', lv >= 3 ? 2 : 1.5);
+        if (guarded) this.pop(pb.cx, pb.top - 16, 'ガード!', '#bfe0ff');
+        else if (eff > 1) this.pop(pb.cx, pb.top - 16, 'ばつぐん!', '#ffd24a');
+        else if (eff < 1) this.pop(pb.cx, pb.top - 16, 'いまひとつ', '#c8d0c0');
         this.enemyMove = this.pickEnemyMove();
       }),
       this.animStep('p'),
     ];
+  }
+  // 攻撃する側の突進。当たる瞬間まで待って次のステップへ
+  strikeStep(who, lv) {
+    this.mode = 'wait'; this.waitT = this.fx.strike(who, lv); this.waitDone = () => this.next();
+    const b = who === 'p' ? this.meBox() : this.enemyBox(); this.fx.atk.from = { x: b.cx, y: b.cy };
   }
   // カウントを進めて、0なら相手が攻撃
   enemyTick() {
@@ -276,7 +284,7 @@ class BattleScene {
     }
   }
 
-  // ---- 盤面を消したとき：色ごとに技をチャージ。規定数に達した技は自動で発動（小→中→強→防御→回復の順）。そのあと1ターン進む ----
+  // ---- 盤面を動かしたとき（そろわなくても呼ばれる）：色ごとに技をチャージ。規定数に達した技は自動で発動（小→中→強→防御→回復の順）。そのあと1ターン進む ----
   onPuzzle(r) {
     if (this.mode !== 'command') return;
     this.mode = 'busy'; Puzzle.setEnabled(false);
@@ -314,14 +322,17 @@ class BattleScene {
       return steps;
     }
     const eff = (DATA.TYPES[me.type] || {})[en.type] ?? 1;
-    // 自分が前に出る → 相手が白く光って揺れ、ダメージの数字が浮く
-    steps.push(() => { this.hit = true; this.lunge = { who: 'p', t: 14 }; this.mode = 'wait'; this.waitT = 14; this.waitDone = () => this.next(); });
+    // 自分が突っこむ → 当たった瞬間に止まり、相手がのけぞって火花が散り、ダメージの数字が浮く
+    const base = { small: 1, mid: 2, strong: 3 }[tier];
+    steps.push(() => { this.hit = true; this.strikeStep('p', base); });
     steps.push(this.fnStep(() => {
       const d = this.dmg(me.level, SKILL_POWER[tier], me.atk, en.def, 1.5, eff);
-      en.hp = Math.max(0, en.hp - d); this.shake = 12; this.flashE = 10;
-      const eb = this.enemyBox();
-      this.pop(eb.cx, eb.top, `-${d}`, '#fff6d8');
-      if (eff > 1) this.pop(eb.cx, eb.top - 12, 'ばつぐん!', '#ffd24a'); else if (eff < 1) this.pop(eb.cx, eb.top - 12, 'いまひとつ', '#c8d0c0');
+      en.hp = Math.max(0, en.hp - d);
+      const eb = this.enemyBox(), lv = base + (eff > 1 ? 1 : eff < 1 ? -1 : 0);
+      this.fx.impact('e', { x: eb.cx - 6, y: eb.cy + 4, type: me.type, lv });
+      // 数字は体の上、ことばは足元に出す（頭の上の「あと N ターン」と重ねない）
+      this.pop(eb.cx + 4, eb.top + 12, `-${d}`, '#fff6d8', lv >= 3 ? 2 : 1.5);
+      if (eff > 1) this.pop(eb.cx, eb.bottom + 1, 'ばつぐん!', '#ffd24a', 1.01); else if (eff < 1) this.pop(eb.cx, eb.bottom + 1, 'いまひとつ', '#c8d0c0', 1.01);
     }));
     steps.push(this.animStep('e'), this.fnStep(() => { this.hit = false; }), wait(10));
     return steps;
@@ -558,12 +569,11 @@ class BattleScene {
 
   // ---- 入力 ----
   update(frame) {
+    if (this.fx.update()) return;   // ヒットストップ：当たった瞬間だけ全部止める
     if (this.shake > 0) this.shake--;
     if (this.sparkle > 0) this.sparkle--;
     if (this.flashE > 0) this.flashE--;
-    if (this.flashP > 0) this.flashP--;
     if (this.guardFx > 0) this.guardFx--;
-    if (this.lunge && --this.lunge.t <= 0) this.lunge = null;
     if (this.banner && --this.banner.t <= 0) this.banner = null;
     this.pops.forEach(p => { p.t--; p.y -= 0.4; }); this.pops = this.pops.filter(p => p.t > 0);
     if (this.mode === 'wait') { if (--this.waitT <= 0) { this.mode = 'busy'; const f = this.waitDone; this.waitDone = null; f && f(); } return; }
@@ -598,7 +608,6 @@ class BattleScene {
       if (++this.pauseT >= BattleScene.PAUSE_FRAMES || Input.pressed('a')) { this.mode = 'busy'; this.text = ''; const f = this.pauseDone; this.pauseDone = null; f && f(); }
       return;
     }
-    if (this.pshake > 0) this.pshake--;
     if (this.mode === 'anim') {
       const key = this.anim, target = key === 'p' ? this.me.hp : this.enemy.hp;
       const spd = key === 'p' ? Math.max(1, Math.ceil(this.me.maxHp / 60)) : 1;
@@ -618,11 +627,13 @@ class BattleScene {
     const en = this.enemy, me = this.me;
     const W = CONFIG.W, H = CONFIG.H;
     const AH = Puzzle.arena;
-    const bgImg = Bg.get(this.bg);
+    const bgImg = Bg.get(this.bg), fx = this.fx, qk = fx.shake();
+    ctx.save();   // 揺れ（攻撃・被弾）：背景・モンスター・HP窓をまとめてずらす
     if (bgImg) {
       // 舞台が絵より高いときは、比率を保って拡大し左右を少し切る（縦に引き伸ばさない）
       const bh = Math.max(152, AH), k = Math.max(1, bh / 152), bw = Math.round(W * k);
       ctx.drawImage(bgImg, Math.round((W - bw) / 2), 0, bw, bh);
+      if (qk.x || qk.y) { ctx.translate(qk.x, qk.y); ctx.drawImage(bgImg, Math.round((W - bw) / 2), 0, bw, bh); }   // ずれたすき間が黒くならないように、ずらす前の絵の上に重ねる
     }
     else {
       const sky = ctx.createLinearGradient(0, 0, 0, 80);
@@ -632,19 +643,23 @@ class BattleScene {
     }
     if (this.viewer) { ctx.fillStyle = THEME.greenDark; ctx.fillRect(0, AH, W, H - AH); }
     const oval = (cx, cy, rx, ry) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+    fx.drawBack(ctx, W, AH);
     const sx = this.shake ? (this.shake % 2 ? 2 : -2) : 0;
     const extra = AH - 122;
 
     // 相手：右、大きめ（68px箱）。舞台が高いぶん少し下げる。攻撃するときは少し前（左下）に出る
     // コンパクト配置：相手は右上（68px箱、上に「あと N ターン」）、自分は左下（64px箱）
     const ES = 68, ey = 4 + Math.floor(extra * 0.3);
-    const lg = this.lunge ? Math.sin(Math.PI * this.lunge.t / 14) * 8 : 0;
-    const elx = this.lunge && this.lunge.who === 'e' ? -lg : 0, ely = this.lunge && this.lunge.who === 'e' ? lg * 0.5 : 0;
     const eox = this.enc ? this.enc.enemyOffset() : 0;   // 遭遇演出：右からすべり込む
     ctx.fillStyle = 'rgba(255,255,255,0.22)'; oval(148 + eox, ey + ES - 2, 36, 6);
     ctx.fillStyle = `rgba(0,0,0,${(0.10 + (this.enc ? this.enc.shadowBoost() : 0)).toFixed(2)})`; oval(148 + eox, ey + ES, 30, 4);
     const cv = this.enemyCaptureView();
-    if (!cv) this.drawMon(ctx, en, 118 + sx + elx + eox, ey + ely, ES, false, this.flashE);
+    if (!cv) {
+      const ps = fx.pose('e'), b = Mon.drawnBox(en.id, ES / 24, false);
+      ctx.save(); fx.apply(ctx, ps, 118 + b.dx + b.w / 2, ey + ES);
+      this.drawMon(ctx, en, 118 + sx + eox, ey, ES, false, ps.white ? 2 : this.flashE);
+      ctx.restore();
+    }
     else if (!cv.hidden) {
       // ボールに向かって縮みながら白くなる
       const eb0 = { x: 118, y: ey, size: ES }, b = Mon.drawnBox(en.id, ES / 24, false);
@@ -662,21 +677,32 @@ class BattleScene {
 
     // 自分：左下、後ろ姿（72px箱）。足元を舞台の下端に合わせる
     if (me) {
-      const size = 64, px = this.pshake ? (this.pshake % 2 ? 2 : -2) : 0;
+      const size = 64;
       const b = Mon.drawnBox(me.id, size / 24, true);
-      const y = AH - 2 - size, x = 6 + px;
-      const plx = this.lunge && this.lunge.who === 'p' ? lg : 0, ply = this.lunge && this.lunge.who === 'p' ? -lg * 0.5 : 0;
+      const y = AH - 2 - size, x = 6;
       ctx.fillStyle = this.hit ? 'rgba(255,240,150,0.55)' : 'rgba(0,0,0,0.14)'; oval(x + b.dx + b.w / 2, y + size - 1, b.w / 2 + 2, 4);
-      this.drawMon(ctx, me, x + plx, y + ply, size, true, this.flashP);
+      const ps = fx.pose('p');
+      ctx.save(); fx.apply(ctx, ps, x + b.dx + b.w / 2, y + size);
+      this.drawMon(ctx, me, x, y, size, true, ps.white ? 2 : 0);
+      ctx.restore();
       this._pBox = { x, y, size, b };
       if (this.sparkle > 0 && this.sparkleIdx === 0) this.drawSparkle(ctx, x + b.dx + b.w / 2, y + b.dy + b.h / 2, frame, 12);
       if (this.guard || this.guardFx > 0) this.drawGuardRing(ctx, x + b.dx + b.w / 2, y + b.dy + b.h / 2, Math.max(b.w, b.h) / 2 + 4, frame, this.guardFx);
       this.drawStatus(ctx, me, Math.round(this.shownHp.p), 92, AH - 32, 96, 30, true);
     }
+    fx.drawFront(ctx, W, AH);
     if (this.cap) this.drawCapture(ctx);
+    ctx.restore();   // 揺れここまで（文字は揺らさない）
+    fx.drawScreen(ctx, W, AH);
     // 浮き文字（ダメージなど）
     for (const p of this.pops) {
       const a = Math.min(1, p.t / 12); ctx.globalAlpha = a;
+      if (p.size > 1) {   // ダメージの数字：大きく出て、すぐ決まった大きさに縮む。黒いふちで読みやすく
+        const k = p.size * (1 + 0.5 * Math.max(0, (p.t - 34) / 6)), tw = Text.width(p.text) * k, x = Math.max(2, Math.min(W - 2 - tw, p.x - tw / 2));
+        ctx.save(); ctx.translate(Math.round(x), Math.round(p.y - 6 * (k - 1))); ctx.scale(k, k);
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) Text.draw(ctx, p.text, ox * 0.8, oy * 0.8, '#1a1210');
+        Text.draw(ctx, p.text, 0, 0, p.color); ctx.restore(); ctx.globalAlpha = 1; continue;
+      }
       const w = Text.width(p.text); Text.draw(ctx, p.text, Math.round(p.x - w / 2) + 1, Math.round(p.y) + 1, 'rgba(0,0,0,0.6)'); Text.draw(ctx, p.text, Math.round(p.x - w / 2), Math.round(p.y), p.color);
       ctx.globalAlpha = 1;
     }
@@ -720,7 +746,7 @@ class BattleScene {
   }
   // 自分・相手の絵の位置（浮き文字の基準）
   enemyBox() { const e = this._eBox || { x: 118, y: 16, size: 68 }; const b = Mon.drawnBox(this.enemy.id, e.size / 24, false); return { cx: e.x + b.dx + b.w / 2, top: e.y + b.dy, cy: e.y + b.dy + b.h / 2, bottom: e.y + b.dy + b.h }; }
-  meBox() { const p = this._pBox; if (!p) return { cx: 40, top: 60 }; return { cx: p.x + p.b.dx + p.b.w / 2, top: p.y + p.b.dy }; }
+  meBox() { const p = this._pBox; if (!p) return { cx: 40, top: 60, cy: 85 }; return { cx: p.x + p.b.dx + p.b.w / 2, top: p.y + p.b.dy, cy: p.y + p.b.dy + p.b.h / 2 }; }
   // モンスターを描く。flash が残っていれば白く光らせる（当たった演出）
   drawMon(ctx, m, x, y, size, back, flash) {
     drawMonster(ctx, m, x, y, size, false, back);

@@ -132,3 +132,8 @@
 #pz-actions .pz-btn:disabled{opacity:.4}
 #pz-board{width:100%}
 #note[hidden]{display:none}
+/* 攻撃をくらったとき：パズル全体もいっしょに揺れる（js/hit-fx.js） */
+#puzzle.hurt-hard{animation:pz-hurt .36s linear}
+#puzzle.hurt-soft{animation:pz-hurt-s .2s linear}
+@keyframes pz-hurt{0%,100%{transform:none}12%{transform:translate(-6px,4px)}26%{transform:translate(6px,-2px)}42%{transform:translate(-4px,2px)}58%{transform:translate(3px,-1px)}76%{transform:translate(-2px,1px)}}
+@keyframes pz-hurt-s{0%,100%{transform:none}30%{transform:translate(-2px,1px)}65%{transform:translate(2px,0)}}

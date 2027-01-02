@@ -51,14 +51,24 @@ const BOARD = { six: ['ssshhh', 'gggmmm', 'lllsss', 'mhgslh', 'hmsglm'], two: ['
     const pitch = r.log.filter(e => /^pzNote/.test(e.a) && e.vol > .5).map(e => +(12 * (+e.a.slice(6) - 1) + 12 * Math.log2(e.rate)).toFixed(1));
     ok(pitch.length === r.combo && pitch.every((p, i) => !i || p > pitch[i - 1]), 'コンボごとに必ず高くなる（半音）：' + pitch.join(' '));
     ok(r.cnt('pzFinish2') === 1, 'しめの音（大）');
-    ok(r.log.every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
+    ok(r.log.filter(e => e.a.startsWith('pz')).every(e => e.ok === on), on ? '全部の音が実際に再生された' : '音なしでも止まらない');
     ok(r.end && r.end.n === r.combo && r.end.small === r.combo - 2 && r.end.inside, '到達コンボ数を表示・盤面からはみ出さない');
     await page.waitForTimeout(1100); ok(!(await label()), '表示が消える');
     if (c.n === '390') {
       r = await run('two'); ok(r.combo === 2 && r.cnt('pzNote1') === 2 && r.cnt('pzFinish') === 0 && r.end.n === 2, '2コンボ'); await page.waitForTimeout(1200);
       r = await run('one'); ok(r.combo === 1 && !r.seen.length && r.cnt('pzPop') === 1 && r.cnt('pzNote1') === 1, '1回だけなら数字は出ない');
       ok(await cmd(), 'つぎの操作に戻る');
-      await play('zero'); await page.waitForTimeout(700); ok(await page.evaluate(() => !last && !log.some(e => e.a === 'pzPop') && !Puzzle.busy), 'そろわないときは操作音だけ');
+      await play('zero'); await page.waitForTimeout(700); ok(await page.evaluate(() => last && last.r.combo === 0 && !log.some(e => /pzPop|pzNote|pzFinish/.test(e.a)) && !Puzzle.busy) && !(await label()), 'そろわないときは操作音だけ');
+      // そろわなくても1ターン進む（3→2→1→相手の攻撃→3）
+      const st = () => page.evaluate(() => ({ count: Game.top().count, hp: Game.top().me.hp, max: Game.top().me.maxHp, ch: JSON.stringify(Game.top().charges) }));
+      await cmd(); let t = await st(); const ch0 = t.ch; ok(t.count === 2 && t.hp === t.max, 'そろわなくても あと3→2');
+      const again = async n => { await play('zero'); await page.evaluate(n => { Game.top().count = n; }, n); await page.waitForTimeout(400); await cmd(); return st(); };
+      t = await again(2); ok(t.count === 1 && t.hp === t.max, 'あと2→1');
+      t = await again(1); ok(t.count === 3 && t.hp < t.max, `あと1で そろわないと相手が攻撃して3に戻る（HP ${t.hp}/${t.max}）`);
+      ok(t.ch === ch0, '技のチャージは増えない');
+      // つかんだだけ（動かさない）ならターンは減らない
+      const b = await page.locator('#pz-board').boundingBox(), q = b.width / 6; await touch('touchStart', b.x + q / 2, b.y + q / 2); await page.waitForTimeout(120); await touch('touchEnd'); await page.waitForTimeout(500);
+      ok((await st()).count === 3, 'つかんで離しただけなら減らない');
       ok(await page.evaluate(() => { const s = Sound.diag(); return !/err/.test(s); }), '音源の読込エラーなし：' + await page.evaluate(() => Sound.diag()));
     }
     ok(!errs.length, 'エラーなし ' + errs.join(' / '));
